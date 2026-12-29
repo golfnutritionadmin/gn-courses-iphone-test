@@ -33,6 +33,12 @@ struct ExPuttScreen: View {
                     }
                     .disabled(exputt.isDiscovering)
                     Button {
+                        exputt.findMat()
+                    } label: {
+                        Label("Mat opnieuw zoeken", systemImage: "viewfinder")
+                    }
+                    .disabled(!exputt.isReady)
+                    Button {
                         exputt.connectManually()
                     } label: {
                         Label("Verbind met IP-adres", systemImage: "link")
