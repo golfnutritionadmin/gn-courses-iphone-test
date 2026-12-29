@@ -70,6 +70,7 @@ final class ExPuttMonitor: ObservableObject {
             }.value
 
             isDiscovering = false
+            guard !userStopped, !Task.isCancelled else { return }
             guard let data = result.data(using: .utf8),
                   let payload = try? JSONDecoder().decode(ExPuttPayload.self, from: data) else {
                 status = "Geen ExPutt gevonden"
