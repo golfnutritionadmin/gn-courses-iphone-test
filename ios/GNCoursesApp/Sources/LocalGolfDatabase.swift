@@ -28,6 +28,10 @@ final class LocalGolfDatabase {
     init(directoryURL: URL? = nil) throws {
         let directory = directoryURL ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try FileManager.default.setAttributes(
+            [.protectionKey: FileProtectionType.completeUnlessOpen],
+            ofItemAtPath: directory.path
+        )
         databaseURL = directory.appendingPathComponent("GNGolfBridge-v1.sqlite")
 
         let result = sqlite3_open_v2(
@@ -80,7 +84,7 @@ final class LocalGolfDatabase {
             CREATE INDEX IF NOT EXISTS bridge_events_received_at_idx ON bridge_events(received_at DESC);
             PRAGMA user_version=1;
             """)
-        try? FileManager.default.setAttributes(
+        try FileManager.default.setAttributes(
             [.protectionKey: FileProtectionType.completeUnlessOpen],
             ofItemAtPath: databaseURL.path
         )
