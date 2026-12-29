@@ -55,6 +55,14 @@ final class LocalGolfDatabase {
             );
             CREATE INDEX IF NOT EXISTS shots_captured_at_idx ON shots(captured_at DESC);
             CREATE INDEX IF NOT EXISTS shots_session_id_idx ON shots(session_id);
+            CREATE TABLE IF NOT EXISTS putts (
+                id TEXT PRIMARY KEY NOT NULL,
+                session_id TEXT,
+                captured_at REAL NOT NULL,
+                payload TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS putts_captured_at_idx ON putts(captured_at DESC);
+            CREATE INDEX IF NOT EXISTS putts_session_id_idx ON putts(session_id);
             CREATE TABLE IF NOT EXISTS sessions (
                 id TEXT PRIMARY KEY NOT NULL,
                 started_at REAL NOT NULL,
@@ -100,6 +108,23 @@ final class LocalGolfDatabase {
         return records
     }
 
+    func loadPutts(limit: Int = 500) throws -> [PuttRecord] {
+        let safeLimit = max(1, min(limit, 500))
+        let statement = try prepare("SELECT payload FROM putts ORDER BY captured_at DESC, rowid DESC LIMIT ?;")
+        defer { sqlite3_finalize(statement) }
+        sqlite3_bind_int(statement, 1, Int32(safeLimit))
+
+        var records: [PuttRecord] = []
+        while true {
+            let result = sqlite3_step(statement)
+            if result == SQLITE_DONE { break }
+            guard result == SQLITE_ROW else { throw databaseError() }
+            guard let text = sqlite3_column_text(statement, 0) else { throw LocalGolfDatabaseError.invalidPayload }
+            records.append(try JSONDecoder().decode(PuttRecord.self, from: Data(String(cString: text).utf8)))
+        }
+        return records
+    }
+
     func loadSessions() throws -> [GolfSession] {
         let statement = try prepare("SELECT payload FROM sessions ORDER BY started_at DESC, rowid DESC;")
         defer { sqlite3_finalize(statement) }
@@ -130,6 +155,14 @@ final class LocalGolfDatabase {
         }
     }
 
+    func recordPutt(_ putt: PuttRecord, updatedSession: GolfSession?) throws {
+        try transaction {
+            try insert(putt)
+            if let updatedSession { try insert(updatedSession) }
+            try prunePutts()
+        }
+    }
+
     func saveSessions(_ sessions: [GolfSession]) throws {
         try transaction {
             try run("DELETE FROM sessions;")
@@ -149,6 +182,22 @@ final class LocalGolfDatabase {
         if let sessionID = shot.sessionID { try bind(sessionID, to: 2, in: statement) }
         else { sqlite3_bind_null(statement, 2) }
         sqlite3_bind_double(statement, 3, shot.capturedAt.timeIntervalSince1970)
+        try bind(payload, to: 4, in: statement)
+        try stepDone(statement)
+    }
+
+    private func insert(_ putt: PuttRecord) throws {
+        let data = try JSONEncoder().encode(putt)
+        guard let payload = String(data: data, encoding: .utf8) else { throw LocalGolfDatabaseError.invalidPayload }
+        let statement = try prepare("""
+            INSERT OR REPLACE INTO putts(id, session_id, captured_at, payload)
+            VALUES(?, ?, ?, ?);
+            """)
+        defer { sqlite3_finalize(statement) }
+        try bind(putt.id, to: 1, in: statement)
+        if let sessionID = putt.sessionID { try bind(sessionID, to: 2, in: statement) }
+        else { sqlite3_bind_null(statement, 2) }
+        sqlite3_bind_double(statement, 3, putt.capturedAt.timeIntervalSince1970)
         try bind(payload, to: 4, in: statement)
         try stepDone(statement)
     }
@@ -174,6 +223,15 @@ final class LocalGolfDatabase {
             DELETE FROM shots
             WHERE id NOT IN (
                 SELECT id FROM shots ORDER BY captured_at DESC, rowid DESC LIMIT 500
+            );
+            """)
+    }
+
+    private func prunePutts() throws {
+        try run("""
+            DELETE FROM putts
+            WHERE id NOT IN (
+                SELECT id FROM putts ORDER BY captured_at DESC, rowid DESC LIMIT 500
             );
             """)
     }
