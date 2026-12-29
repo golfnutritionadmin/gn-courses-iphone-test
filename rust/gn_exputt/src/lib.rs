@@ -1,4 +1,5 @@
 use std::ffi::{c_char, CStr, CString};
+use std::io::Read;
 use std::net::{IpAddr, SocketAddr, TcpStream, UdpSocket};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::ptr;
@@ -202,8 +203,25 @@ pub unsafe extern "C" fn gn_exputt_close(session: *mut GnExPuttSession) {
     if session.is_null() { return; }
     let session = unsafe { &mut *session };
     let _ = session.client.close();
+    // Flush the final protocol messages, half-close the sending direction, then
+    // drain the device's final bytes so the TCP session ends cleanly.
+    let _ = session.client.poll();
+    let stream = session.client.get_ref();
     use std::net::Shutdown;
-    let _ = session.client.get_ref().shutdown(Shutdown::Both);
+    let _ = stream.shutdown(Shutdown::Write);
+    let _ = stream.set_nonblocking(false);
+    let _ = stream.set_read_timeout(Some(Duration::from_millis(500)));
+    let deadline = Instant::now() + Duration::from_millis(500);
+    let mut buffer = [0u8; 16 * 1024];
+    while Instant::now() < deadline {
+        match stream.read(&mut buffer) {
+            Ok(0) => break,
+            Ok(_) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => {}
+            Err(_) => break,
+        }
+    }
+    let _ = stream.shutdown(Shutdown::Both);
 }
 
 #[no_mangle]
