@@ -1,3 +1,4 @@
+#if canImport(GNExPutt)
 import SwiftUI
 
 struct ExPuttScreen: View {
@@ -104,3 +105,5 @@ struct ExPuttScreen: View {
         return String(format: "%.2f %@", value, reading.unit)
     }
 }
+
+#endif
