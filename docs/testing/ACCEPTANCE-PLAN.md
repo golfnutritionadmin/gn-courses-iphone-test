@@ -49,7 +49,7 @@
 - [ ] The last 500 swings and last 500 putts remain available independently.
 
 ### Diagnostics and settings
-- [ ] Device status, ExPutt firmware, last event and errors are visible.
+- [ ] R10 battery/model/firmware and ExPutt connection status, last protocol event and errors are visible.
 - [ ] ExPutt IP address persists after restart.
 - [ ] Left/right handedness setting persists and starts a new ExPutt session correctly.
 - [ ] No device identifiers, serials, IP addresses or raw telemetry are sent to cloud services.
