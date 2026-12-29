@@ -10,8 +10,8 @@ let package = Package(
             name: "GN Courses",
             targets: ["GNCoursesApp"],
             bundleIdentifier: "nl.golfnutrition.gncourses",
-            displayVersion: "0.1.0",
-            bundleVersion: "1",
+            displayVersion: "0.1.1",
+            bundleVersion: "2",
             appIcon: .placeholder(icon: .running),
             accentColor: .presetColor(.green),
             supportedDeviceFamilies: [.pad, .phone],
@@ -22,7 +22,7 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(url: "https://github.com/OSSGolf/unofficial-r10-ios-sdk", branch: "main")
+        .package(url: "https://github.com/OSSGolf/unofficial-r10-ios-sdk", revision: "c89c89b1d8fc55129bc56f7dd0c6809dc1f1ec33")
     ],
     targets: [
         .executableTarget(
