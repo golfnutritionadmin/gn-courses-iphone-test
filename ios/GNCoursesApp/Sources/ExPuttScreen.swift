@@ -9,12 +9,9 @@ struct ExPuttScreen: View {
         NavigationStack {
             List {
                 Section("ExPutt RG — wifi") {
-                    Text("Zet de ExPutt RG in Mobile Mode en verbind hem met hetzelfde wifi-netwerk als de iPad.")
+                    Text("Zet de ExPutt RG in Mobile Mode en verbind hem met hetzelfde wifi-netwerk als de iPad. iOS vereist een aparte Apple-multicastentitlement voor UDP-broadcast zoeken; deze testversie gebruikt daarom het IP-adres.")
                         .font(.caption).foregroundStyle(.secondary)
                     LabeledContent("Status", value: exputt.status)
-                    if let firmware = exputt.firmware {
-                        LabeledContent("Firmware", value: firmware)
-                    }
                     if !monitor.storageAvailable {
                         Text("Lokale opslag is niet beschikbaar. Apparaatverbindingen zijn geblokkeerd om meetgegevens niet te verliezen.")
                             .font(.caption).foregroundStyle(.red)
@@ -31,12 +28,6 @@ struct ExPuttScreen: View {
                             set: { exputt.setHandedness(left: $0) }
                         )
                     )
-                    Button {
-                        exputt.discoverAndConnect()
-                    } label: {
-                        Label(exputt.isDiscovering ? "Zoeken…" : "Zoek ExPutt op wifi", systemImage: "wifi")
-                    }
-                    .disabled(exputt.isDiscovering || !monitor.storageAvailable)
                     Button {
                         exputt.findMat()
                     } label: {
@@ -105,7 +96,7 @@ struct ExPuttScreen: View {
                                 HStack {
                                     Text(putt.receivedAt, style: .date)
                                     Spacer()
-                                    Text(putt.capturedAt, style: .time)
+                                    Text(putt.receivedAt, style: .time)
                                         .foregroundStyle(.secondary)
                                 }
                                 Text("\(metric(putt.ballSpeed)) · richting \(metric(putt.launchDirection))")
