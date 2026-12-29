@@ -34,6 +34,7 @@ final class ExPuttMonitor: ObservableObject {
     @Published private(set) var lastEventType: String?
     @Published private(set) var isDiscovering = false
     @Published private(set) var isConnected = false
+    @Published private(set) var isReady = false
     @Published private(set) var isLeftHanded = UserDefaults.standard.bool(forKey: "gn.exputt.leftHanded")
 
     var onPutt: ((PuttRecord) -> Void)?
@@ -136,6 +137,7 @@ final class ExPuttMonitor: ObservableObject {
         status = "Niet verbonden"
         isDiscovering = false
         isConnected = false
+        isReady = false
     }
 
     private func connect(to address: String) async -> Bool {
@@ -178,8 +180,8 @@ final class ExPuttMonitor: ObservableObject {
     }
 
     func findMat() {
-        guard let session else {
-            errorText = "Verbind eerst met de ExPutt RG."
+        guard let session, isReady else {
+            errorText = "Wacht tot de ExPutt RG meetklaar is."
             return
         }
         var errorPointer: UnsafeMutablePointer<CChar>?
@@ -243,12 +245,16 @@ final class ExPuttMonitor: ObservableObject {
             status = "Verbonden — putt ontvangen"
             onPutt?(putt)
         case "findingMat":
+            isReady = false
             status = "Mat zoeken…"
         case "matFound":
+            isReady = false
             status = "Mat gevonden — meten initialiseren…"
         case "puttReady":
+            isReady = true
             status = "Verbonden — meetklaar"
         case "ballDetected":
+            isReady = false
             status = "Bal gedetecteerd"
         case "heartbeat":
             if status == "Verbonden — protocol initialiseren…" { status = "Verbonden — wachten op mat" }
