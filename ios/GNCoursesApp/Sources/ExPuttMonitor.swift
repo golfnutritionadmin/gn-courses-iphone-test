@@ -150,6 +150,7 @@ final class ExPuttMonitor: ObservableObject {
         UserDefaults.standard.set(address, forKey: "gn.exputt.ip")
         reconnectAttempts = 0
         errorText = nil
+        lastEventAt = Date()
         status = "Verbonden — protocol initialiseren…"
         startPolling()
         return true
@@ -164,6 +165,11 @@ final class ExPuttMonitor: ObservableObject {
                     let json = String(cString: pointer)
                     gn_exputt_free_string(pointer)
                     self.consume(json)
+                }
+                if let lastEventAt = self.lastEventAt,
+                   Date().timeIntervalSince(lastEventAt) > 15 {
+                    self.connectionLost("Geen ExPutt-heartbeat ontvangen; verbinding wordt opnieuw opgebouwd.")
+                    break
                 }
                 try? await Task.sleep(for: .milliseconds(10))
             }
