@@ -34,43 +34,123 @@ header{padding:10px 15px;min-height:74px}
 @keyframes flightDraw{from{stroke-dashoffset:240;opacity:.35}to{stroke-dashoffset:0;opacity:1}}
 @keyframes landingPulse{0%{r:2;opacity:0}65%{r:9;opacity:1}100%{r:5;opacity:1}}
 .shot-status{font-size:11px;color:var(--green);margin:10px 0 0;min-height:15px}
+
+/* Redesigned Driving Range — mobile-first simulator layout */
+.range-screen{padding:18px 14px 28px}
+.range-topline{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.range-topline h1{font-size:29px;letter-spacing:-.7px;margin:6px 0 5px}
+.range-topline .muted{margin:0}
+.live-state{margin-top:7px;display:inline-flex;align-items:center;gap:7px;border:1px solid #b7df8340;background:#b7df8312;color:#c5e99b;border-radius:20px;padding:8px 10px;font-size:9px;font-weight:800;letter-spacing:1px;white-space:nowrap}
+.live-state i,.data-dot:before{display:inline-block;width:6px;height:6px;border-radius:50%;background:#a9d77c;content:""}
+.range-scene{height:clamp(270px,78vw,390px);position:relative;overflow:hidden;border-radius:18px;margin-top:18px;background:#1e3c28;box-shadow:0 12px 30px #0005}
+.range-photo{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;object-position:center 55%;display:block}
+.scene-shade{position:absolute;inset:0;background:linear-gradient(180deg,#07150d9c 0%,transparent 24%,transparent 72%,#07150d7d 100%)}
+.scene-top,.scene-bottom{position:absolute;left:13px;right:13px;display:flex;justify-content:space-between;align-items:center;color:#fff;text-shadow:0 1px 5px #000;font-size:9px;font-weight:800;letter-spacing:1.2px}
+.scene-top{top:12px}.scene-bottom{bottom:12px;color:#e4eedb;font-size:8px}
+.scene-top span,.scene-bottom span{background:#07150dbb;border:1px solid #ffffff25;padding:7px 9px;border-radius:7px;backdrop-filter:blur(8px)}
+.scene-top b{color:#d4efa9}
+.range-target{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;flex-direction:column;width:35px;height:35px;border-radius:50%;border:1.5px solid #fff;background:#b8d78a44;box-shadow:0 0 0 5px #ffffff20,0 2px 8px #0005;color:#fff;text-shadow:0 1px 4px #000}
+.range-target b{font-size:10px}.range-target small{font-size:7px}
+.target-a{left:18%;top:46%}.target-b{left:42%;top:35%}.target-c{right:25%;top:25%}.target-d{right:9%;top:39%}
+.flight-svg{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.flight-svg path{fill:none;stroke:url(#flightGrad);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:6 5;opacity:0}
+.flight-svg circle{fill:#fff;stroke:#b7df83;stroke-width:3;opacity:0}
+.range-scene.shot-active .flight-svg path{opacity:1;animation:drawFlight 1.1s ease-out forwards}
+.range-scene.shot-active .flight-svg circle{opacity:1;animation:landPulse 1s ease-out}
+@keyframes drawFlight{from{stroke-dashoffset:240}to{stroke-dashoffset:0}}
+@keyframes landPulse{0%{r:2;opacity:0}70%{r:10;opacity:1}100%{r:5;opacity:1}}
+.tee-ball{position:absolute;z-index:4;left:50%;bottom:11%;width:9px;height:9px;transform:translateX(-50%);border-radius:50%;background:#fff;box-shadow:0 0 9px #fff,0 0 0 4px #ffffff35}
+.range-controls,.data-section{margin-top:17px}
+.control-heading,.data-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.control-heading strong,.data-title strong{display:block;font-size:14px}
+.control-heading small,.data-title small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.club-mode,.data-dot{font-size:8px;letter-spacing:1px;color:#c5e99b;border:1px solid #b7df8335;border-radius:20px;padding:6px 8px}
+.club-picker{display:flex;gap:7px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+.club-picker::-webkit-scrollbar{display:none}
+.club-choice{flex:0 0 auto;min-width:42px;padding:10px 12px;border:1px solid #ffffff20;border-radius:9px;background:#ffffff09;color:#dce7dc;font-size:11px;font-weight:700}
+.club-choice.active{background:#b7df83;color:#102318;border-color:#b7df83}
+.range-action-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px;padding:13px;background:#ffffff0b;border:1px solid #ffffff12;border-radius:13px}
+.range-action-row small{display:block;color:var(--muted);font-size:9px}.range-action-row strong{display:block;font-size:14px;margin-top:4px}
+.fire-button{border:0;border-radius:9px;background:#b7df83;color:#102318;padding:11px 13px;font-size:10px;font-weight:800;white-space:nowrap}
+.fire-button span{font-size:15px;margin-left:5px}
+.data-section{padding-top:2px}
+.data-dot{display:flex;align-items:center;gap:5px}
+.shot-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.shot-metric{min-height:77px;background:#ffffff09;border:1px solid #ffffff10;border-radius:12px;padding:11px 12px}
+.shot-metric.primary{background:linear-gradient(135deg,#203b2a,#172c20);border-color:#b7df8330}
+.shot-metric small{display:block;color:#aab9ad;font-size:8px;letter-spacing:1px;font-weight:700}
+.shot-metric strong{display:inline-block;font-size:23px;letter-spacing:-.5px;margin-top:7px}
+.shot-metric em{font-style:normal;color:#aab9ad;font-size:9px;margin-left:5px}
+.range-disclaimer{font-size:10px;line-height:1.5;color:#c7d0c8;margin:12px 1px 0}
+@media(min-width:430px){.range-screen{padding-left:18px;padding-right:18px}.range-scene{height:360px}}
 </style></head><body><div class="app"><header><div class="brandlockup"><div class="brandplate"><img class="brandmark" src="./assets/golf-nutrition-logo.png" alt="Golf Nutrition"></div><div class="brandcaption">BOOST YOUR SWING</div></div><div class="status">● TESTVERSIE</div></header>
 <main id="home"><div class="eyebrow">WELCOME TO GN COURSES</div><h1>Play the courses.<br>Own your game.</h1><p class="muted">Jouw golfwereld. Jouw spel. Jouw performance.</p><div class="scene"><div class="sceneText"><small>FEATURED COURSE</small><strong>Cape Kidnappers</strong><small>Hawke’s Bay · New Zealand</small></div></div><div class="head"><h2>GN Favorites</h2><button class="link" onclick="show('courses')">Alle banen →</button></div><div class="cards"><div class="item" onclick="show('cape')"><div class="thumb" aria-label="Cape Kidnappers"></div><div><strong>Cape Kidnappers</strong><small>Nieuw-Zeeland · Coastal links</small></div><div class="rank">#01</div></div><div class="item" onclick="show('course')"><div class="thumb" aria-label="Kennemer"></div><div><strong>Kennemer Golf & Country Club</strong><small>Nederland · Duinbaan</small></div><div class="rank">#02</div></div><div class="item" onclick="show('course')"><div class="thumb" aria-label="Augusta"></div><div><strong>Augusta National</strong><small>Georgia · Verenigde Staten</small></div><div class="rank">#03</div></div></div><div class="panel"><div class="eyebrow">LAUNCH MONITOR</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><strong>Garmin Approach R10</strong><span class="pill">Niet verbonden</span></div><p class="muted">R10-dashboard voor de eerste schermtest.</p><button class="btn alt" onclick="show('r10')">Open Garmin-dashboard</button></div></main>
 <main id="courses" class="hidden"><div class="eyebrow">COURSE LIBRARY</div><h1>Banenbibliotheek</h1><p class="muted">De vaste GN Favorites en internationale bestemmingen.</p><div class="head"><h2>GN Favorites</h2></div><div class="list"><div class="course" onclick="show('cape')"><span class="pill">FAVORITE #01</span><strong>Cape Kidnappers</strong><small>Hawke’s Bay · Nieuw-Zeeland</small></div><div class="course"><span class="pill">FAVORITE #02</span><strong>Kennemer Golf & Country Club</strong><small>Zandvoort · Nederland</small></div><div class="course"><span class="pill">FAVORITE #03</span><strong>Augusta National Golf Club</strong><small>Georgia · Verenigde Staten</small></div></div><div class="head"><h2>Nederland & België</h2></div><div class="list"><div class="course"><strong>Haarlemmermeersche Golfclub</strong><small>Cruquius · Nederland</small></div><div class="course"><strong>The Dutch</strong><small>Spijk · Nederland</small></div><div class="course"><strong>Bernardus</strong><small>Cromvoirt · Nederland</small></div><div class="course"><strong>Royal Antwerp Golf Club</strong><small>Kapellen · België</small></div></div><div class="head"><h2>Wereldwijd</h2></div><div class="list"><div class="course"><strong>St Andrews Old Course</strong><small>Schotland</small></div><div class="course"><strong>Pebble Beach Golf Links</strong><small>Californië · Verenigde Staten</small></div><div class="course"><strong>Royal Melbourne</strong><small>Australië</small></div></div><p class="note">Catalogusitems zijn nog geen speelbare of gevalideerde 3D-banen.</p></main>
-<main id="range" class="hidden"><div class="eyebrow">PRACTICE MODE</div><h1>Driving Range</h1><p class="muted">Train je afstanden, controle en consistentie. Kies een club en richt op het doel.</p><div class="rangeintro"><strong>GN Practice Grounds</strong><span class="pill">VISUELE PREVIEW</span></div><div class="rangeview" role="img" aria-label="Golf driving range met fairway, doelgreens en afstandsmarkeringen"><div class="rangehud"><span>● GN PRACTICE RANGE</span><span>WIND · 0.0 m/s</span></div><svg class="flight-overlay" viewBox="0 0 360 300" preserveAspectRatio="none" aria-hidden="true"><path id="flightPath" d="M180 278 Q168 110 190 96" /><circle id="landingDot" cx="190" cy="96" r="5"/></svg><div class="target"></div><div class="rangeball"></div></div><div class="rangelegend"><span>50 m</span><span>100 m</span><span>150 m</span><span>200 m</span><span>250 m</span></div><div class="head"><h2>Selecteer club</h2><span class="muted">Oefensessie</span></div><div class="selectrow"><button class="selected" onclick="pickClub(this,'Driver')">Driver</button><button onclick="pickClub(this,'3 Wood')">3 Wood</button><button onclick="pickClub(this,'5 Iron')">5 Iron</button><button onclick="pickClub(this,'7 Iron')">7 Iron</button><button onclick="pickClub(this,'PW')">PW</button><button onclick="pickClub(this,'Wedge')">Wedge</button></div><div class="panel range-panel"><div class="row"><strong id="clubname">Driver</strong><span class="pill">Doelafstand 220 m</span></div><div class="rangegrid"><div class="metric"><small>CLUB SPEED</small><strong id="drclubspeed">—</strong><small>mph</small></div><div class="metric"><small>BALL SPEED</small><strong id="drball">—</strong><small>mph</small></div><div class="metric"><small>CARRY</small><strong id="drcarry">—</strong><small>meters</small></div><div class="metric"><small>TOTAAL</small><strong id="drtotal">—</strong><small>meters</small></div></div><button class="btn" onclick="rangeShot()">Toon voorbeeldvlucht</button><p class="shot-status" id="shotStatus" aria-live="polite">Nog geen slag geregistreerd.</p><p class="note">Visuele range-preview. De getoonde voorbeeldwaarden zijn nog geen echte Garmin R10-metingen; balvlucht en 3D-interactie worden later aangesloten.</p></div></main><main id="r10" class="hidden"><div class="eyebrow">DEVICE CONNECTION</div><h1>Garmin R10</h1><div class="panel"><div style="display:flex;justify-content:space-between"><strong>Bluetooth-status</strong><span class="pill">Demo · Offline</span></div><p class="muted">Deze webtest gebruikt geen Bluetooth. De native iOS-koppeling wordt apart gebouwd.</p><button class="btn" onclick="demo()">Simuleer testslag</button></div><div class="metricgrid"><div class="metric"><small>CLUB SPEED</small><strong id="club">—</strong><small>mph · demo</small></div><div class="metric"><small>BALL SPEED</small><strong id="ball">—</strong><small>mph · demo</small></div><div class="metric"><small>CARRY</small><strong id="carry">—</strong><small>yards · demo</small></div><div class="metric"><small>LAUNCH ANGLE</small><strong id="launch">—</strong><small>degrees · demo</small></div></div><p class="note">Voorbeeldwaarden zijn fictief en geen Garmin-metingen.</p></main>
+<main id="range" class="hidden range-screen">
+  <div class="range-topline"><div><div class="eyebrow">GN PERFORMANCE LAB</div><h1>Driving Range</h1><p class="muted">Train met je eigen clubs. Meet iedere slag.</p></div><span class="live-state"><i></i> PRACTICE</span></div>
+  <div class="range-scene">
+    <img class="range-photo" src="https://www.namboogolf.co.kr/images/N_1F_1.webp" alt="Golf driving range met fairway en doelgebieden">
+    <div class="scene-shade"></div>
+    <div class="scene-top"><span>GN PRACTICE GROUNDS</span><span>WIND <b>0.0 m/s</b></span></div>
+    <div class="range-target target-a"><b>100</b><small>m</small></div><div class="range-target target-b"><b>150</b><small>m</small></div><div class="range-target target-c"><b>200</b><small>m</small></div><div class="range-target target-d"><b>250</b><small>m</small></div>
+    <svg class="flight-svg" viewBox="0 0 360 260" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="flightGrad" x1="0" x2="1"><stop offset="0" stop-color="#f6f4dc"/><stop offset="1" stop-color="#b9e57c"/></linearGradient></defs><path id="flightPath" d="M180 242 Q180 90 205 72"/><circle id="landingDot" cx="205" cy="72" r="5"/></svg>
+    <div class="tee-ball"></div>
+    <div class="scene-bottom"><span>TEE VIEW</span><span id="flightLabel">Wacht op slagdata</span></div>
+  </div>
+  <div class="range-controls">
+    <div class="control-heading"><div><strong>Clubselectie</strong><small>Kies de club waarmee je slaat</small></div><span class="club-mode">MANUAL</span></div>
+    <div class="club-picker"><button class="club-choice active" onclick="pickClub(this,'Driver')">Driver</button><button class="club-choice" onclick="pickClub(this,'3 Wood')">3W</button><button class="club-choice" onclick="pickClub(this,'5 Iron')">5i</button><button class="club-choice" onclick="pickClub(this,'6 Iron')">6i</button><button class="club-choice" onclick="pickClub(this,'7 Iron')">7i</button><button class="club-choice" onclick="pickClub(this,'PW')">PW</button><button class="club-choice" onclick="pickClub(this,'Wedge')">SW</button></div>
+    <div class="range-action-row"><div><small>Geselecteerde club</small><strong id="clubname">Driver</strong></div><button class="fire-button" onclick="rangeShot()">Bekijk demo-slag <span>↗</span></button></div>
+  </div>
+  <div class="data-section"><div class="data-title"><div><strong>Shot data</strong><small>Voorbeeldweergave · geen live R10-data</small></div><span class="data-dot">DEMO</span></div>
+    <div class="shot-metrics">
+      <div class="shot-metric primary"><small>CARRY</small><strong id="drcarry">—</strong><em>meter</em></div>
+      <div class="shot-metric primary"><small>TOTAAL</small><strong id="drtotal">—</strong><em>meter</em></div>
+      <div class="shot-metric"><small>BALL SPEED</small><strong id="drball">—</strong><em>mph</em></div>
+      <div class="shot-metric"><small>CLUB SPEED</small><strong id="drclubspeed">—</strong><em>mph</em></div>
+      <div class="shot-metric"><small>LAUNCH ANGLE</small><strong id="drlaunch">—</strong><em>°</em></div>
+      <div class="shot-metric"><small>SPIN</small><strong id="drspin">—</strong><em>rpm</em></div>
+    </div>
+    <p class="range-disclaimer">De huidige website toont een visuele demo. Echte balvlucht, carry, spin en landingspositie worden pas weergegeven zodra de Garmin Approach R10 daadwerkelijk verbonden is en meetdata levert.</p>
+  </div>
+</main><main id="r10" class="hidden"><div class="eyebrow">DEVICE CONNECTION</div><h1>Garmin R10</h1><div class="panel"><div style="display:flex;justify-content:space-between"><strong>Bluetooth-status</strong><span class="pill">Demo · Offline</span></div><p class="muted">Deze webtest gebruikt geen Bluetooth. De native iOS-koppeling wordt apart gebouwd.</p><button class="btn" onclick="demo()">Simuleer testslag</button></div><div class="metricgrid"><div class="metric"><small>CLUB SPEED</small><strong id="club">—</strong><small>mph · demo</small></div><div class="metric"><small>BALL SPEED</small><strong id="ball">—</strong><small>mph · demo</small></div><div class="metric"><small>CARRY</small><strong id="carry">—</strong><small>yards · demo</small></div><div class="metric"><small>LAUNCH ANGLE</small><strong id="launch">—</strong><small>degrees · demo</small></div></div><p class="note">Voorbeeldwaarden zijn fictief en geen Garmin-metingen.</p></main>
 <main id="cape" class="hidden"><div class="eyebrow">COURSE CONCEPT</div><h1>Cape Kidnappers</h1><p class="muted">Hawke’s Bay · Nieuw-Zeeland</p><div class="scene" style="height:260px"></div><div class="panel"><strong>Hole 01 · Conceptweergave</strong><p class="muted">De echte hole-geometrie, afstanden, hoogtes en speelbare 3D-omgeving worden later opgebouwd en gevalideerd.</p></div><button class="btn" onclick="show('r10')">Naar Garmin R10</button></main>
 <main id="course" class="hidden"><div class="eyebrow">COURSE INFORMATION</div><h1>GN Favorite</h1><p class="muted">Baaninformatie en speelbare 3D-inhoud volgen in een volgende ontwikkelfase.</p><button class="btn alt" onclick="show('courses')">Terug naar banen</button></main></div>
 <nav class="tabs"><button class="tab active" data-tab="home" onclick="show('home')"><b>⌂</b>Home</button><button class="tab" data-tab="courses" onclick="show('courses')"><b>▤</b>Banen</button><button class="tab" data-tab="range" onclick="show('range')"><b>⌁</b>Range</button><button class="tab" data-tab="r10" onclick="show('r10')"><b>◉</b>R10</button></nav>
+
 <script>
 function show(id){['home','courses','range','r10','cape','course'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id||(id==='cape'&&t.dataset.tab==='courses')));scrollTo(0,0)}
 function demo(){club.textContent='92';ball.textContent='136';carry.textContent='218';launch.textContent='14.2'}
 const clubDemos={
- 'Driver':{target:220,club:92,ball:136,carry:201,total:218,launch:14.2,curve:'M180 278 Q175 100 195 92'},
- '3 Wood':{target:195,club:86,ball:126,carry:184,total:198,launch:13.8,curve:'M180 278 Q168 126 186 112'},
- '5 Iron':{target:165,club:78,ball:112,carry:154,total:164,launch:17.5,curve:'M180 278 Q190 145 185 128'},
- '7 Iron':{target:145,club:74,ball:104,carry:137,total:145,launch:20.1,curve:'M180 278 Q198 158 182 142'},
- 'PW':{target:105,club:68,ball:91,carry:99,total:105,launch:27.0,curve:'M180 278 Q205 185 180 170'},
- 'Wedge':{target:75,club:62,ball:78,carry:70,total:75,launch:31.5,curve:'M180 278 Q210 205 180 188'}
+ 'Driver':{club:92,ball:136,carry:201,total:218,launch:14.2,spin:2600,curve:'M180 242 Q180 92 208 75'},
+ '3 Wood':{club:86,ball:126,carry:184,total:198,launch:13.8,spin:3400,curve:'M180 242 Q165 115 195 94'},
+ '5 Iron':{club:78,ball:112,carry:154,total:164,launch:17.5,spin:5200,curve:'M180 242 Q190 138 185 116'},
+ '6 Iron':{club:76,ball:108,carry:145,total:154,launch:18.8,spin:5800,curve:'M180 242 Q196 147 184 125'},
+ '7 Iron':{club:74,ball:104,carry:137,total:145,launch:20.1,spin:6500,curve:'M180 242 Q198 158 182 139'},
+ 'PW':{club:68,ball:91,carry:99,total:105,launch:27.0,spin:8500,curve:'M180 242 Q205 185 180 164'},
+ 'Wedge':{club:62,ball:78,carry:70,total:75,launch:31.5,spin:9200,curve:'M180 242 Q210 205 180 183'}
 };
 let selectedClub='Driver';
 function pickClub(el,name){
- document.querySelectorAll('.selectrow button').forEach(b=>b.classList.remove('selected'));
- el.classList.add('selected');selectedClub=name;
+ document.querySelectorAll('.club-choice').forEach(b=>b.classList.remove('active'));
+ el.classList.add('active');selectedClub=name;
  document.getElementById('clubname').textContent=name;
- document.querySelector('.rangeintro .pill').textContent='VISUELE PREVIEW';
- document.querySelector('.range-panel .pill').textContent='Doelafstand '+clubDemos[name].target+' m';
- document.getElementById('shotStatus').textContent='Club gewijzigd. Klaar voor een voorbeeldslag.';
- document.getElementById('range').querySelector('.rangeview').classList.remove('shot-active');
+ document.getElementById('flightLabel').textContent='Wacht op slagdata';
+ document.querySelector('#range .range-scene').classList.remove('shot-active');
+ ['drcarry','drtotal','drball','drclubspeed','drlaunch','drspin'].forEach(id=>document.getElementById(id).textContent='—');
 }
 function rangeShot(){
- const d=clubDemos[selectedClub],view=document.querySelector('#range .rangeview');
+ const d=clubDemos[selectedClub],view=document.querySelector('#range .range-scene');
  document.getElementById('drclubspeed').textContent=d.club;
  document.getElementById('drball').textContent=d.ball;
  document.getElementById('drcarry').textContent=d.carry;
  document.getElementById('drtotal').textContent=d.total;
+ document.getElementById('drlaunch').textContent=d.launch.toFixed(1);
+ document.getElementById('drspin').textContent=d.spin.toLocaleString('nl-NL');
  document.getElementById('flightPath').setAttribute('d',d.curve);
- document.getElementById('landingDot').setAttribute('cy',Math.max(78,278-d.total*.72));
+ document.getElementById('landingDot').setAttribute('cx',208);
+ document.getElementById('landingDot').setAttribute('cy',Math.max(72,242-d.total*.72));
+ document.getElementById('flightLabel').textContent='Voorbeeldvlucht · '+d.total+' m totaal';
  view.classList.remove('shot-active');void view.offsetWidth;view.classList.add('shot-active');
- document.getElementById('shotStatus').textContent=selectedClub+' · voorbeeldslag: carry '+d.carry+' m, totaal '+d.total+' m · demo, geen R10-meting.';
 }
 </script></body></html>
