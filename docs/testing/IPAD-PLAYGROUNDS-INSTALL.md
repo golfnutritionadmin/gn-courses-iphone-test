@@ -1,6 +1,6 @@
 # GN Golf Bridge — iPad test package
 
-This package is assembled by GitHub Actions after the Rust tests, XcodeGen build and iOS Simulator XCTest pass. It contains the precompiled ExPutt Rust XCFramework, so no Mac or Terminal is needed to build the package on the iPad. ExPutt uses manually entered local IP; automatic UDP broadcast discovery is not included because iOS requires Apple's multicast entitlement. ExPutt connects by manually entered local IP; automatic UDP broadcast discovery is not included because iOS requires a multicast entitlement for it.
+This package is assembled by GitHub Actions after the Rust tests, XcodeGen build and iOS Simulator XCTest pass. It contains the precompiled ExPutt Rust XCFramework, so no Mac or Terminal is needed to build the package on the iPad. ExPutt connects by manually entered local IP. UDP broadcast discovery is not included because iOS requires Apple's multicast entitlement for receiving broadcast traffic, and this project does not assume that entitlement.
 
 ## Open on iPad
 
@@ -17,15 +17,17 @@ This package is assembled by GitHub Actions after the Rust tests, XcodeGen build
 2. Connect the iPad to the same Wi-Fi network as the ExPutt RG.
 3. Put the ExPutt RG into Mobile Mode.
 4. In GN Golf Bridge, check the Garmin R10 tab for the Bluetooth connection and READY status.
-5. Open ExPutt RG, tap **Zoek ExPutt op wifi**, and allow Local Network access.
-6. Wait for the ExPutt status to become **Verbonden — meetklaar**. If discovery does not find it, enter the device IP and tap **Verbind met IP-adres**.
-7. Start a training session. Make one R10 shot and one ExPutt putt.
-8. Check that the swing appears in R10 history and the putt appears in ExPutt history. Both should increment the same session count.
-9. Force-quit and reopen the app. Confirm that the records and session remain.
+5. Open your router's connected-device list and find the ExPutt RG's local IP address. The displayed device name can vary by router.
+6. In GN Golf Bridge, open ExPutt RG, enter that IP address and tap **Verbind met IP-adres**.
+7. Allow Local Network access when iPadOS asks. If access was previously denied, enable it under **Instellingen → Privacy en beveiliging → Lokaal netwerk** and retry.
+8. Wait for the ExPutt status to become **Verbonden — meetklaar**.
+9. Start a training session. Make one R10 shot and one ExPutt putt.
+10. Check that the swing appears in R10 history and the putt appears in ExPutt history. Both should increment the same session count.
+11. Force-quit and reopen the app. Confirm that the records and session remain.
 
 ## Report issues
 
-Record the iPad model and iPadOS version, R10 firmware, ExPutt firmware, the last displayed device status and the exact action that failed. Do not report a measurement as wrong without noting the same shot/putt's device-displayed value.
+Record the iPad model and iPadOS version, R10 firmware, ExPutt firmware (if available in its own app/device menu), the ExPutt IP address, last displayed device status and the exact action that failed. Do not report a measurement as wrong without noting the same shot/putt's device-displayed value.
 
 ## Important limits
 
