@@ -17,7 +17,7 @@ Date: 29 December 2026
    - Database uses WAL, busy timeout, schema version 1 and iOS file protection on the main database file.
 2. **ExPutt RG protocol adapter**
    - Rust FFI wrapper consumes exact `threeputt = 0.3.1` dependency.
-   - Discovery listens for UDP beacon on port 9999; connection uses TCP port 8889 and the upstream ZMTP 2.0 session implementation.
+   - The iOS app uses a manually entered local IP and TCP port 8889 with the upstream ZMTP 2.0 session implementation. Apple TN3179 requires the multicast entitlement for receiving UDP broadcast on iOS; this app does not request it. UDP broadcast discovery is deliberately disabled because Apple requires the multicast entitlement for receiving broadcast traffic on iOS; this project does not assume that entitlement.
    - Rust client manages handshake, mat search, keepalive and putt events.
    - Swift screen provides discovery, manual IP entry, handedness, readiness-gated mat re-detection, status, firmware and last-event/unknown-packet diagnostics.
    - Disconnect sends the protocol goodbye, half-closes TCP and drains final device bytes before releasing the session.
@@ -58,7 +58,7 @@ Sources:
 | R10 shot mapping | Existing event mapping reviewed | New CI pending | Not run |
 | SQLite shots/sessions | Schema and transactions reviewed; XCTest added | Pending | Not run |
 | SQLite putts/session counts | Transaction and raw-data persistence tests added | Pending | Not run |
-| ExPutt UDP discovery | Uses upstream Beacon parser through threeputt | Rust tests added; pending | Not run |
+| ExPutt UDP discovery | Not enabled; iOS multicast entitlement is not assumed | Not applicable | Not run |
 | ExPutt TCP/ZMTP | Uses upstream Client implementation through FFI | Rust tests/build pending | Not run |
 | Simultaneous R10 + ExPutt | Separate adapters and event persistence wired | No concurrency test result yet | Not run |
 | Reconnect | Bounded Swift reconnect loop in source | No network simulation test yet | Not run |
