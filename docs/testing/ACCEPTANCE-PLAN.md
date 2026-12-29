@@ -23,8 +23,10 @@
 
 ### ExPutt RG
 - [ ] ExPutt RG is in Mobile Mode and connected to the same local Wi-Fi network as the iPad.
-- [ ] UDP discovery receives the device beacon on port 9999.
-- [ ] Manual IP connection works when discovery is unavailable.
+- [ ] Find the ExPutt RG local IP in the router's connected-device list.
+- [ ] Manual IP connection works over TCP port 8889.
+- [ ] Local Network permission prompt is shown and can be allowed in the foreground.
+- [ ] Confirm the app works without the multicast entitlement; no UDP broadcast discovery is attempted.
 - [ ] TCP/ZMTP 2.0 handshake on port 8889 completes.
 - [ ] Mat search completes and device reports ready.
 - [ ] One real putt creates exactly one putt record.
