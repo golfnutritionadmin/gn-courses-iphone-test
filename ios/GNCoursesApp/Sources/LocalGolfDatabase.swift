@@ -70,7 +70,12 @@ final class LocalGolfDatabase {
                 payload TEXT NOT NULL
             );
             CREATE INDEX IF NOT EXISTS bridge_events_received_at_idx ON bridge_events(received_at DESC);
+            PRAGMA user_version=1;
             """)
+        try? FileManager.default.setAttributes(
+            [.protectionKey: FileProtectionType.completeUnlessOpen],
+            ofItemAtPath: databaseURL.path
+        )
     }
 
     deinit {
@@ -140,11 +145,11 @@ final class LocalGolfDatabase {
             VALUES(?, ?, ?, ?);
             """)
         defer { sqlite3_finalize(statement) }
-        bind(shot.id, to: 1, in: statement)
-        if let sessionID = shot.sessionID { bind(sessionID, to: 2, in: statement) }
+        try bind(shot.id, to: 1, in: statement)
+        if let sessionID = shot.sessionID { try bind(sessionID, to: 2, in: statement) }
         else { sqlite3_bind_null(statement, 2) }
         sqlite3_bind_double(statement, 3, shot.capturedAt.timeIntervalSince1970)
-        bind(payload, to: 4, in: statement)
+        try bind(payload, to: 4, in: statement)
         try stepDone(statement)
     }
 
@@ -156,11 +161,11 @@ final class LocalGolfDatabase {
             VALUES(?, ?, ?, ?);
             """)
         defer { sqlite3_finalize(statement) }
-        bind(session.id, to: 1, in: statement)
+        try bind(session.id, to: 1, in: statement)
         sqlite3_bind_double(statement, 2, session.startedAt.timeIntervalSince1970)
         if let endedAt = session.endedAt { sqlite3_bind_double(statement, 3, endedAt.timeIntervalSince1970) }
         else { sqlite3_bind_null(statement, 3) }
-        bind(payload, to: 4, in: statement)
+        try bind(payload, to: 4, in: statement)
         try stepDone(statement)
     }
 
@@ -206,10 +211,11 @@ final class LocalGolfDatabase {
         return statement
     }
 
-    private func bind(_ value: String, to index: Int32, in statement: OpaquePointer) {
-        value.withCString { pointer in
+    private func bind(_ value: String, to index: Int32, in statement: OpaquePointer) throws {
+        let result = value.withCString { pointer in
             sqlite3_bind_text(statement, index, pointer, -1, sqliteTransient)
         }
+        guard result == SQLITE_OK else { throw databaseError() }
     }
 
     private func databaseError() -> LocalGolfDatabaseError {
