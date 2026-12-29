@@ -129,8 +129,11 @@ final class R10Monitor: ObservableObject {
             for index in sessions.indices {
                 if sessions[index].isActive { sessions[index].endedAt = now }
                 let linkedShots = shots.filter { $0.sessionID == sessions[index].id }
-                sessions[index].shotCount = linkedShots.count
-                sessions[index].lastShotAt = linkedShots.map(\.capturedAt).max()
+                // Shot history is capped at 500, so reconcile upward without erasing older session totals.
+                sessions[index].shotCount = max(sessions[index].shotCount, linkedShots.count)
+                if let latestLinkedShot = linkedShots.map(\.capturedAt).max() {
+                    sessions[index].lastShotAt = max(sessions[index].lastShotAt ?? .distantPast, latestLinkedShot)
+                }
             }
             if !sessions.isEmpty { try sessionStore.save(sessions) }
         } catch {
