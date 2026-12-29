@@ -15,7 +15,12 @@ struct ExPuttScreen: View {
                     if let firmware = exputt.firmware {
                         LabeledContent("Firmware", value: firmware)
                     }
+                    if !monitor.storageAvailable {
+                        Text("Lokale opslag is niet beschikbaar. Apparaatverbindingen zijn geblokkeerd om meetgegevens niet te verliezen.")
+                            .font(.caption).foregroundStyle(.red)
+                    }
                     TextField("IP-adres (bijv. 192.168.1.40)", text: $exputt.ipAddress)
+                        .disabled(!monitor.storageAvailable)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .keyboardType(.decimalPad)
@@ -31,13 +36,13 @@ struct ExPuttScreen: View {
                     } label: {
                         Label(exputt.isDiscovering ? "Zoeken…" : "Zoek ExPutt op wifi", systemImage: "wifi")
                     }
-                    .disabled(exputt.isDiscovering)
+                    .disabled(exputt.isDiscovering || !monitor.storageAvailable)
                     Button {
                         exputt.findMat()
                     } label: {
                         Label("Mat opnieuw zoeken", systemImage: "viewfinder")
                     }
-                    .disabled(!exputt.isReady)
+                    .disabled(!exputt.isReady || !monitor.storageAvailable)
                     Button {
                         exputt.connectManually()
                     } label: {
