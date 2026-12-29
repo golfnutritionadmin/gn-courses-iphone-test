@@ -83,7 +83,7 @@ struct ExPuttScreen: View {
                                 }
                                 Text("\(metric(putt.ballSpeed)) · richting \(metric(putt.launchDirection))")
                                     .font(.subheadline)
-                                if let sessionID = putt.sessionID {
+                                if putt.sessionID != nil {
                                     Text("Onderdeel van trainingssessie")
                                         .font(.caption).foregroundStyle(.secondary)
                                 } else {
