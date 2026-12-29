@@ -124,6 +124,7 @@ final class R10Monitor: ObservableObject {
     @Published private(set) var putts: [PuttRecord] = []
     @Published private(set) var errorText: String?
     @Published private(set) var storageAvailable = false
+    @Published private(set) var isR10ReleasedForAwesomeGolf = false
     @Published private(set) var sessions: [GolfSession] = []
     @Published private(set) var activeSession: GolfSession?
     @Published private(set) var sessionError: String?
@@ -134,6 +135,7 @@ final class R10Monitor: ObservableObject {
     private var database: LocalGolfDatabase?
     private var tasks: [Task<Void, Never>] = []
     private var started = false
+    private var transportStarted = false
     private var seenShotIDs = Set<UInt32>()
     private var wasReady = false
 
@@ -181,9 +183,19 @@ final class R10Monitor: ObservableObject {
             return
         }
 
+        startR10Transport()
+    }
+
+    private func startR10Transport() {
+        guard storageAvailable, !transportStarted else { return }
+        transportStarted = true
+        isR10ReleasedForAwesomeGolf = false
+        phase = "Garmin R10 starten…"
+
         tasks.append(Task {
             await device.start()
             for await next in connection.phases {
+                if Task.isCancelled { break }
                 await device.notifyPhaseChange(next)
                 if next == .ready {
                     self.seenShotIDs.removeAll()
@@ -197,10 +209,11 @@ final class R10Monitor: ObservableObject {
         })
         tasks.append(Task {
             for await event in device.shotEvents {
+                if Task.isCancelled { break }
                 let record = ShotRecord.make(from: event, sessionID: self.activeSession?.id)
                 if let deviceID = record.deviceShotID {
                     guard self.seenShotIDs.insert(deviceID).inserted else {
-                        self.errorText = "Dubbele R10-slag-ID \(deviceID) binnen dezelfde verbinding genegeerd."
+                        self.errorText = "Dubbele R10-slag-ID \\(deviceID) binnen dezelfde verbinding genegeerd."
                         continue
                     }
                 }
@@ -225,22 +238,57 @@ final class R10Monitor: ObservableObject {
                     }
                     self.errorText = nil
                 } catch {
-                    self.errorText = "Slag ontvangen, maar lokaal opslaan mislukte: \(error.localizedDescription)"
+                    self.errorText = "Slag ontvangen, maar lokaal opslaan mislukte: \\(error.localizedDescription)"
                 }
             }
         })
         tasks.append(Task {
-            for await value in connection.batteryUpdates { self.battery = value }
+            for await value in connection.batteryUpdates {
+                if Task.isCancelled { break }
+                self.battery = value
+            }
         })
         tasks.append(Task {
-            for await info in connection.deviceInfoUpdates { self.deviceInfo = info }
+            for await info in connection.deviceInfoUpdates {
+                if Task.isCancelled { break }
+                self.deviceInfo = info
+            }
         })
         tasks.append(Task {
             for await issue in device.errors {
-                self.errorText = "R10-melding: \(String(describing: issue.code ?? .unknown))"
+                if Task.isCancelled { break }
+                self.errorText = "R10-melding: \\(String(describing: issue.code ?? .unknown))"
             }
         })
-        Task { await connection.start() }
+        tasks.append(Task { await connection.start() })
+    }
+
+    func releaseR10ForAwesomeGolf() async {
+        guard storageAvailable else {
+            errorText = "Lokale opslag is niet beschikbaar; R10 kan niet veilig worden vrijgegeven."
+            return
+        }
+        for task in tasks { task.cancel() }
+        tasks.removeAll()
+        if transportStarted {
+            await device.stop()
+            await connection.shutdown()
+        }
+        transportStarted = false
+        isR10ReleasedForAwesomeGolf = true
+        seenShotIDs.removeAll()
+        wasReady = false
+        battery = nil
+        deviceInfo = nil
+        phase = "R10 vrijgegeven voor Awesome Golf"
+    }
+
+    func resumeR10InBridge() {
+        guard storageAvailable else {
+            errorText = "Lokale opslag is niet beschikbaar; R10 kan niet starten."
+            return
+        }
+        startR10Transport()
     }
 
     func recordPutt(_ putt: PuttRecord) {
