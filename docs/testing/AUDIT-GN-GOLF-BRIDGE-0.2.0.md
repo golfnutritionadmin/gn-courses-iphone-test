@@ -69,7 +69,7 @@ Sources:
 1. The iOS Simulator cannot prove CoreBluetooth or ExPutt local-network behavior.
 2. No physical iPad + Garmin Approach R10 + ExPutt RG test has been performed.
 3. Rust toolchain, iOS static-library link and C module import must pass CI before the combined XcodeGen build can be called compilable.
-4. The Swift Playgrounds Package.swift build intentionally omits the ExPutt tab when the Rust module is not linked. The combined ExPutt build is the XcodeGen target with Rust static library. A self-contained iPad installation path still needs packaging/signing.
+4. The repository Package.swift conditionally includes the ExPutt binary target when `GNExPutt.xcframework` is present. CI now builds an iOS device + simulator XCFramework and packages the full Swift Playgrounds app for direct iPad opening; this artifact path has not yet been validated because CI is queued. The raw source checkout without the artifact omits the ExPutt tab.
 5. The app does not yet include a golf physics engine, shot tracer, Driving Range game, putting simulation, playable course engine, player profiles or a production Awesome Golf bridge. The current milestone is device capture and local data collection, not the complete simulator.
 6. No physical performance, memory, reconnect or background test is claimed.
 
