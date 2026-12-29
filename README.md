@@ -28,6 +28,8 @@ The official Awesome Golf compatibility list includes Garmin Approach R10 but do
 
 The XcodeGen project builds the Rust ExPutt core for iOS device and Simulator. The Rust client is linked through a small C ABI. Swift Playgrounds' Package.swift path remains available for the R10-only package build when the Rust module is not linked; the ExPutt tab is intentionally not shown in that reduced package build.
 
+The CI workflow also packages the combined iPhone/iPad app as a Swift Playgrounds folder with a precompiled ExPutt XCFramework. After CI passes, download the workflow artifact and follow `docs/testing/IPAD-PLAYGROUNDS-INSTALL.md` to open it on the iPad without a Mac or Terminal. The source checkout alone omits the ExPutt tab until that XCFramework is present.
+
 A first test version is not accepted until:
 1. Rust protocol tests pass.
 2. XcodeGen project generation and iOS Simulator build pass.
