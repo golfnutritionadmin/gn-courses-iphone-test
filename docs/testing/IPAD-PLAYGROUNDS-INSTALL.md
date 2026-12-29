@@ -5,9 +5,9 @@ This package is assembled by GitHub Actions after the Rust tests, XcodeGen build
 ## Open on iPad
 
 1. Open the successful GitHub Actions run linked from the project Pull Request.
-2. Under **Artifacts**, download `GN-Golf-Bridge-0.2.0-build2-Playgrounds`.
+2. Under **Artifacts**, download `GN-Golf-Bridge-0.2.0-build3-Playgrounds`.
 3. Open the downloaded ZIP in the iPad Files app; iPadOS extracts it into a folder.
-4. Open the extracted `GN-Golf-Bridge-Playgrounds` folder in Swift Playgrounds. If the share sheet appears, choose **Open in Swift Playgrounds**.
+4. Open the extracted `GN-Golf-Bridge-0.2.0-build3.swiftpm` package folder in Swift Playgrounds. If the share sheet appears, choose **Open in Swift Playgrounds**.
 5. Allow Swift Playgrounds to resolve the R10Kit package dependency. The first package resolution requires internet; the app's device communication and saved data run locally.
 6. Run GN Golf Bridge on the iPad and grant Bluetooth and Local Network access when iPadOS asks.
 
