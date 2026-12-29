@@ -34,4 +34,14 @@ final class ShotHistoryStoreTests: XCTestCase {
         try store.save([])
         XCTAssertTrue(try store.load().isEmpty)
     }
+
+    func testNonFiniteMetricIsMarkedUnavailable() {
+        let invalid = ShotRecord.reading(Float.nan, unit: "rpm")
+        let missing = ShotRecord.reading(nil, unit: "rpm")
+
+        XCTAssertNil(invalid.value)
+        XCTAssertEqual(invalid.provenance, .unavailable)
+        XCTAssertNil(missing.value)
+        XCTAssertEqual(missing.provenance, .unavailable)
+    }
 }
