@@ -43,6 +43,12 @@ struct ExPuttScreen: View {
                     if let error = exputt.errorText {
                         Text(error).foregroundStyle(.red)
                     }
+                    if let error = monitor.errorText {
+                        Text(error).foregroundStyle(.red)
+                    }
+                    if let error = monitor.sessionError {
+                        Text(error).foregroundStyle(.red)
+                    }
                     if let lastEvent = exputt.lastEventAt {
                         LabeledContent("Laatste apparaatbericht", value: lastEvent.formatted(date: .omitted, time: .standard))
                     }
