@@ -54,6 +54,10 @@ final class ExPuttMonitor: ObservableObject {
                 isDiscovering = false
                 return
             }
+            guard !userStopped else {
+                isDiscovering = false
+                return
+            }
 
             let result = await Task.detached(priority: .userInitiated) { () -> String in
                 guard let pointer = gn_exputt_discover(8_000) else {
