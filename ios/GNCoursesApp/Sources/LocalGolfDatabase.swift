@@ -26,12 +26,15 @@ final class LocalGolfDatabase {
     private let databaseURL: URL
 
     init(directoryURL: URL? = nil) throws {
+        let shouldApplyFileProtection = directoryURL == nil
         let directory = directoryURL ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try FileManager.default.setAttributes(
-            [.protectionKey: FileProtectionType.completeUnlessOpen],
-            ofItemAtPath: directory.path
-        )
+        if shouldApplyFileProtection {
+            try FileManager.default.setAttributes(
+                [.protectionKey: FileProtectionType.completeUnlessOpen],
+                ofItemAtPath: directory.path
+            )
+        }
         databaseURL = directory.appendingPathComponent("GNGolfBridge-v1.sqlite")
 
         let result = sqlite3_open_v2(
@@ -84,10 +87,12 @@ final class LocalGolfDatabase {
             CREATE INDEX IF NOT EXISTS bridge_events_received_at_idx ON bridge_events(received_at DESC);
             PRAGMA user_version=1;
             """)
-        try FileManager.default.setAttributes(
-            [.protectionKey: FileProtectionType.completeUnlessOpen],
-            ofItemAtPath: databaseURL.path
-        )
+        if shouldApplyFileProtection {
+            try FileManager.default.setAttributes(
+                [.protectionKey: FileProtectionType.completeUnlessOpen],
+                ofItemAtPath: databaseURL.path
+            )
+        }
     }
 
     deinit {
