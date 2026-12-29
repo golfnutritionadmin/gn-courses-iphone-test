@@ -182,7 +182,7 @@ final class ShotHistoryStoreTests: XCTestCase {
             name: session.name,
             startedAt: started,
             shotCount: 2,
-            lastShotAt: putt.capturedAt
+            lastShotAt: putt.receivedAt
         )
 
         try database.recordPutt(putt, updatedSession: updated)
