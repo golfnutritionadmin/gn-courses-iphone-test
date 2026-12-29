@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 (build 3)
+- Correctly pin the ExPutt Rust client to upstream Git revision e27353cf08dbff3326b31495b56304ddbc6c2991 because the 0.3.1 source had not been published to crates.io.
+- Add the missing 1024×1024 GN Golf Bridge app icon.
+- Correct simulator/device Rust library search paths and coalesce redundant CI runs.
+- Keep ExPutt networking manual-IP only on iOS; do not rely on multicast entitlement.
+- Harden optional raw telemetry and unknown-packet decoding.
+
+
 ## 0.2.0 (build 2) — iOS-safe ExPutt local connection
 - Add local SQLite storage for R10 shots, ExPutt putts and practice sessions.
 - Import the previous JSON shot/session files once when the new database is empty; preserve original files.
