@@ -11,6 +11,7 @@ on:
     branches: [main, "foundation/**", "bridge/**"]
     paths:
       - "ios/GNCoursesApp/**"
+      - "rust/gn_exputt/**"
       - ".github/workflows/ios-build.yml"
   workflow_dispatch:
 
@@ -92,9 +93,10 @@ jobs:
           cp docs/testing/ACCEPTANCE-PLAN.md "$PACKAGE_DIR/ACCEPTANCE-PLAN.md"
           cd "$RUNNER_TEMP"
           zip -qr GN-Golf-Bridge-0.2.0-build1-Playgrounds.zip GN-Golf-Bridge-Playgrounds
+          cp "$RUNNER_TEMP/GN-Golf-Bridge-0.2.0-build1-Playgrounds.zip" "$GITHUB_WORKSPACE/"
       - name: Upload iPad Swift Playgrounds package
         uses: actions/upload-artifact@v4
         with:
           name: GN-Golf-Bridge-0.2.0-build1-Playgrounds
-          path: \${{ runner.temp }}/GN-Golf-Bridge-0.2.0-build1-Playgrounds.zip
+          path: GN-Golf-Bridge-0.2.0-build1-Playgrounds.zip
           retention-days: 30
