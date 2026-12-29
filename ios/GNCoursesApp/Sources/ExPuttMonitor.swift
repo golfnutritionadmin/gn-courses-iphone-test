@@ -170,8 +170,10 @@ final class ExPuttMonitor: ObservableObject {
         case "puttResult":
             guard let direction = payload.launchDirectionDeg,
                   let speed = payload.ballSpeedMps,
-                  let raw = payload.raw else {
-                errorText = "Puttbericht mist verplichte meetwaarden; er is niets opgeslagen."
+                  let raw = payload.raw,
+                  direction.isFinite,
+                  speed.isFinite else {
+                errorText = "Puttbericht mist geldige balsnelheid/richting; er is niets opgeslagen."
                 return
             }
             let putt = PuttRecord(
