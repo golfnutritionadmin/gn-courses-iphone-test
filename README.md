@@ -45,3 +45,6 @@ No physical hardware test is claimed yet. Simulator success cannot validate BLE 
 - tenover and FlightHook: reviewed as protocol/architecture references; not linked into the iOS app. The existing iOS R10 BLE adapter remains R10Kit because tenover's documented BLE transport targets desktop operating systems, not iOS.
 
 See `THIRD-PARTY-NOTICES.md`, `docs/architecture` and `docs/testing`.
+
+
+**iOS networking constraint:** automatic UDP broadcast discovery is not included because iOS requires the Apple multicast entitlement for broadcast reception. The first test version uses manual local IP entry instead.
