@@ -28,7 +28,7 @@ The official Awesome Golf compatibility list includes Garmin Approach R10 but do
 
 The XcodeGen project builds the Rust ExPutt core for iOS device and Simulator. The Rust client is linked through a small C ABI. ExPutt UDP broadcast discovery is intentionally not included: iOS requires Apple's multicast entitlement for receiving broadcast traffic, and this project does not assume entitlement approval. Enter the ExPutt's local IP address from your router's connected-device list instead. Swift Playgrounds' Package.swift path remains available for the R10-only package build when the Rust module is not linked; the ExPutt tab is intentionally not shown in that reduced package build.
 
-The CI workflow also packages the combined iPhone/iPad app as a Swift Playgrounds folder with a precompiled ExPutt XCFramework. After CI passes, download the workflow artifact and follow `docs/testing/IPAD-PLAYGROUNDS-INSTALL.md` to open it on the iPad without a Mac or Terminal. The source checkout alone omits the ExPutt tab until that XCFramework is present.
+The CI workflow is configured to package the combined iPhone/iPad app as a Swift Playgrounds `.swiftpm` project with a precompiled ExPutt XCFramework. Build-3 CI run #257 is still queued, so no installable artifact is available yet. After CI passes, download the workflow artifact and follow `docs/testing/IPAD-PLAYGROUNDS-INSTALL.md` to open it on the iPad without a Mac or Terminal. The source checkout alone omits the ExPutt tab until that XCFramework is present.
 
 A first test version is not accepted until:
 1. Rust protocol tests pass.
@@ -41,7 +41,7 @@ No physical hardware test is claimed yet. Simulator success cannot validate BLE 
 ## Open-source components
 
 - R10Kit: MIT, pinned revision in `Package.swift` and `project.yml`.
-- threeputt: MIT option selected, exact crate version `0.3.1`, consumed as a Rust dependency; its source is not copied into this repository.
+- threeputt: MIT option selected, upstream source version `0.3.1` pinned to Git revision `e27353cf08dbff3326b31495b56304ddbc6c2991` because the crate version was not yet available from crates.io; source is not copied into this repository.
 - tenover and FlightHook: reviewed as protocol/architecture references; not linked into the iOS app. The existing iOS R10 BLE adapter remains R10Kit because tenover's documented BLE transport targets desktop operating systems, not iOS.
 
 See `THIRD-PARTY-NOTICES.md`, `docs/architecture` and `docs/testing`.
