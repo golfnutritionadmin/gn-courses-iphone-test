@@ -59,7 +59,7 @@ struct PuttRecord: Identifiable, Codable {
     let faceAngle: MetricReading
     let verticalLaunch: MetricReading
     let totalSpin: MetricReading
-    let rawValues: [Double]
+    let rawValues: [Double?]
 
     init(
         id: String = UUID().uuidString,
@@ -88,7 +88,7 @@ struct PuttRecord: Identifiable, Codable {
         self.faceAngle = Self.reading(faceAngleDeg, unit: "deg", detail: "ExPutt RG")
         self.verticalLaunch = .unavailable("deg")
         self.totalSpin = .unavailable("rpm")
-        self.rawValues = rawValues
+        self.rawValues = rawValues.map { $0.isFinite ? $0 : nil }
     }
 
     private static func reading(
