@@ -3,21 +3,21 @@ import PackageDescription
 import AppleProductTypes
 
 let package = Package(
-    name: "GNCoursesApp",
+    name: "GNGolfBridge",
     platforms: [.iOS("17.0")],
     products: [
         .iOSApplication(
-            name: "GN Courses",
+            name: "GN Golf Bridge",
             targets: ["GNCoursesApp"],
-            bundleIdentifier: "nl.golfnutrition.gncourses",
-            displayVersion: "0.1.3",
-            bundleVersion: "5",
+            bundleIdentifier: "nl.golfnutrition.gngolfbridge",
+            displayVersion: "0.2.0",
+            bundleVersion: "1",
             appIcon: .placeholder(icon: .running),
             accentColor: .presetColor(.green),
             supportedDeviceFamilies: [.pad, .phone],
             supportedInterfaceOrientations: [.portrait, .landscapeLeft, .landscapeRight],
             capabilities: [
-                .bluetoothAlways(purposeString: "GN Courses gebruikt Bluetooth om verbinding te maken met je Garmin Approach R10 en slagen te ontvangen.")
+                .bluetoothAlways(purposeString: "GN Golf Bridge gebruikt Bluetooth om verbinding te maken met je Garmin Approach R10 en slagen te ontvangen.")
             ]
         )
     ],
