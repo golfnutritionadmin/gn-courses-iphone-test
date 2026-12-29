@@ -203,4 +203,35 @@ mod tests {
         assert_eq!(parsed["type"], "error");
         assert_eq!(parsed["message"], "offline");
     }
+    #[test]
+    fn invalid_ip_returns_error_without_opening_a_session() {
+        let ip = CString::new("not-an-ip").unwrap();
+        let mut error = ptr::null_mut();
+        let session = unsafe { gn_exputt_connect(ip.as_ptr(), 0, &mut error) };
+        assert!(session.is_null());
+        assert!(!error.is_null());
+        let message = unsafe { CStr::from_ptr(error) }.to_string_lossy().into_owned();
+        assert!(message.contains("Invalid ExPutt IP address"));
+        gn_exputt_free_string(error);
+    }
+
+    #[test]
+    fn polling_without_a_session_returns_json_error() {
+        let pointer = unsafe { gn_exputt_poll(ptr::null_mut()) };
+        assert!(!pointer.is_null());
+        let value: serde_json::Value =
+            serde_json::from_str(unsafe { CStr::from_ptr(pointer) }.to_str().unwrap()).unwrap();
+        assert_eq!(value["type"], "error");
+        gn_exputt_free_string(pointer);
+    }
+
+    #[test]
+    fn mat_search_without_a_session_returns_error() {
+        let mut error = ptr::null_mut();
+        let result = unsafe { gn_exputt_find_mat(ptr::null_mut(), &mut error) };
+        assert_eq!(result, 0);
+        assert!(!error.is_null());
+        gn_exputt_free_string(error);
+    }
+
 }
