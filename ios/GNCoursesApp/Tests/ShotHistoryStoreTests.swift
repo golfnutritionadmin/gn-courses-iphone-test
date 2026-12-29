@@ -106,12 +106,9 @@ final class ShotHistoryStoreTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: directory) }
         let database = try LocalGolfDatabase(directoryURL: directory)
         let started = Date(timeIntervalSince1970: 1_798_531_200)
-        let session = GolfSession(id: "sqlite-session", name: "SQLite test", startedAt: started)
-
-        for index in 0...500 {
-            let shot = ShotRecord(
+        let importedShots = (0...500).map { index in
+            ShotRecord(
                 id: "sqlite-shot-\(index)",
-                sessionID: index == 500 ? session.id : nil,
                 deviceShotID: UInt32(index),
                 capturedAt: started.addingTimeInterval(Double(index)),
                 device: "Garmin Approach R10",
@@ -123,23 +120,46 @@ final class ShotHistoryStoreTests: XCTestCase {
                 totalSpin: .unavailable("rpm"),
                 spinAxis: .unavailable("deg")
             )
-            let updatedSession = index == 500
-                ? GolfSession(id: session.id, name: session.name, startedAt: started, shotCount: 1, lastShotAt: shot.capturedAt)
-                : nil
-            try database.recordShot(shot, updatedSession: updatedSession)
         }
+        try database.saveShots(importedShots)
+
+        let session = GolfSession(id: "sqlite-session", name: "SQLite test", startedAt: started)
+        let latestShot = ShotRecord(
+            id: "sqlite-shot-501",
+            sessionID: session.id,
+            deviceShotID: 501,
+            capturedAt: started.addingTimeInterval(501),
+            device: "Garmin Approach R10",
+            shotType: "ballStrike",
+            clubSpeed: .unavailable("m/s"),
+            ballSpeed: .unavailable("m/s"),
+            launchAngle: .unavailable("deg"),
+            launchDirection: .unavailable("deg"),
+            totalSpin: .unavailable("rpm"),
+            spinAxis: .unavailable("deg")
+        )
+        let updatedSession = GolfSession(
+            id: session.id,
+            name: session.name,
+            startedAt: started,
+            shotCount: 1,
+            lastShotAt: latestShot.capturedAt
+        )
+        try database.recordShot(latestShot, updatedSession: updatedSession)
 
         let restoredShots = try database.loadShots()
         XCTAssertEqual(restoredShots.count, 500)
-        XCTAssertEqual(restoredShots.first?.id, "sqlite-shot-500")
+        XCTAssertEqual(restoredShots.first?.id, "sqlite-shot-501")
         XCTAssertFalse(restoredShots.contains(where: { $0.id == "sqlite-shot-0" }))
+        XCTAssertFalse(restoredShots.contains(where: { $0.id == "sqlite-shot-1" }))
 
         let restoredSessions = try database.loadSessions()
         XCTAssertEqual(restoredSessions.count, 1)
         XCTAssertEqual(restoredSessions[0].id, session.id)
         XCTAssertEqual(restoredSessions[0].shotCount, 1)
-        XCTAssertEqual(restoredSessions[0].lastShotAt, started.addingTimeInterval(500))
+        XCTAssertEqual(restoredSessions[0].lastShotAt, latestShot.capturedAt)
     }
+
     func testPuttRecordPreservesRawDataAndMarksUnknownMetricsUnavailable() {
         let putt = PuttRecord(
             launchDirectionDeg: 1.25,
