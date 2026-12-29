@@ -25,7 +25,7 @@ private struct ExPuttConnectResult: @unchecked Sendable {
 @MainActor
 final class ExPuttMonitor: ObservableObject {
     @Published private(set) var status = "Niet verbonden"
-    @Published private(set) var ipAddress = UserDefaults.standard.string(forKey: "gn.exputt.ip") ?? ""
+    @Published var ipAddress = UserDefaults.standard.string(forKey: "gn.exputt.ip") ?? ""
     @Published private(set) var firmware: String?
     @Published private(set) var latestPutt: PuttRecord?
     @Published private(set) var errorText: String?
