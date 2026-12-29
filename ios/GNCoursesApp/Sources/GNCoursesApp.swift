@@ -287,6 +287,88 @@ struct HomeView: View {
     }
 }
 
+struct SessionDetailView: View {
+    let session: GolfSession
+    let allShots: [ShotRecord]
+    private var analysis: SessionAnalysis { SessionAnalysis(session: session, allShots: allShots) }
+
+    var body: some View {
+        List {
+            Section("Overzicht") {
+                LabeledContent("Start", value: session.startedAt.formatted(date: .abbreviated, time: .shortened))
+                if let endedAt = session.endedAt {
+                    LabeledContent("Einde", value: endedAt.formatted(date: .abbreviated, time: .shortened))
+                } else {
+                    LabeledContent("Status", value: "Actief")
+                }
+                LabeledContent("Duur", value: durationText(analysis.duration))
+                LabeledContent("Slagen in sessie", value: "\(analysis.shots.count)")
+            }
+            Section("Gemiddelde en spreiding") {
+                summaryRow("Clubsnelheid", analysis.clubSpeed, unit: "m/s")
+                summaryRow("Balsnelheid", analysis.ballSpeed, unit: "m/s")
+                summaryRow("Launch angle", analysis.launchAngle, unit: "°")
+                summaryRow("Totale spin", analysis.totalSpin, unit: "rpm")
+            }
+            Section("Slagen") {
+                if analysis.shots.isEmpty {
+                    ContentUnavailableView("Nog geen gekoppelde slagen", systemImage: "figure.golf",
+                        description: Text("Slagen worden hier getoond zodra ze tijdens deze sessie zijn opgeslagen."))
+                } else {
+                    ForEach(analysis.shots) { shot in
+                        VStack(alignment: .leading, spacing: 5) {
+                            HStack {
+                                Text(shot.shotType == "practice" ? "Oefenswing" : "Slag")
+                                    .fontWeight(.semibold)
+                                Spacer()
+                                Text(shot.capturedAt, style: .time).foregroundStyle(.secondary)
+                            }
+                            detailMetric("Clubsnelheid", shot.clubSpeed)
+                            detailMetric("Balsnelheid", shot.ballSpeed)
+                            detailMetric("Launch angle", shot.launchAngle)
+                            detailMetric("Richting", shot.launchDirection)
+                            detailMetric("Spin", shot.totalSpin)
+                        }.padding(.vertical, 4)
+                    }
+                }
+            }
+        }
+        .navigationTitle("Sessieanalyse")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    @ViewBuilder private func summaryRow(_ title: String, _ summary: ShotMetricSummary, unit: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack {
+                Text(title)
+                Spacer()
+                if let average = summary.average {
+                    Text("Gem. \(average, specifier: "%.1f") \(unit)").monospacedDigit()
+                } else {
+                    Text("Geen metingen").foregroundStyle(.secondary)
+                }
+            }
+            if let minimum = summary.minimum, let maximum = summary.maximum {
+                Text("Laagste \(minimum, specifier: "%.1f") · Hoogste \(maximum, specifier: "%.1f") \(unit)")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder private func detailMetric(_ title: String, _ reading: MetricReading) -> some View {
+        if let value = reading.value {
+            LabeledContent(title, value: String(format: "%.1f %@ · %@", value, reading.unit, reading.provenance.rawValue))
+        } else {
+            LabeledContent(title, value: "Niet beschikbaar")
+        }
+    }
+
+    private func durationText(_ duration: TimeInterval) -> String {
+        let totalMinutes = Int(duration) / 60
+        return "\(totalMinutes / 60) u \(totalMinutes % 60) min"
+    }
+}
+
 struct R10Screen: View {
     @EnvironmentObject private var monitor: R10Monitor
     var body: some View {
@@ -310,10 +392,18 @@ struct R10Screen: View {
                     if let error = monitor.sessionError { Text(error).foregroundStyle(.red) }
                     if !monitor.sessions.isEmpty {
                         ForEach(monitor.sessions.prefix(8)) { session in
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(session.name).fontWeight(.medium)
-                                Text("\(session.shotCount) slagen · \(session.startedAt, style: .date) · \(session.startedAt, style: .time)")
-                                    .font(.caption).foregroundStyle(.secondary)
+                            NavigationLink {
+                                SessionDetailView(session: session, allShots: monitor.shots)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    HStack {
+                                        Text(session.name).fontWeight(.medium)
+                                        Spacer()
+                                        Text("\(session.shotCount) slagen").foregroundStyle(.secondary)
+                                    }
+                                    Text("\(session.startedAt, style: .date) · \(session.startedAt, style: .time)")
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
                             }
                         }
                     }
