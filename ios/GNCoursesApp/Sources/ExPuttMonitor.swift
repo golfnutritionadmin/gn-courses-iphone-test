@@ -96,7 +96,7 @@ final class ExPuttMonitor: ObservableObject {
                 _ = await connect(to: ip)
             case "timeout":
                 status = "ExPutt niet gevonden"
-                errorText = "Controleer of de ExPutt RG in Mobile Mode staat en op hetzelfde wifi-netwerk zit."
+                errorText = "Controleer Mobile Mode, hetzelfde wifi-netwerk en Instellingen > Privacy en beveiliging > Lokaal netwerk voor GN Golf Bridge."
             default:
                 status = "Ontdekken mislukt"
                 errorText = payload.message ?? "Onbekende netwerkfout."
