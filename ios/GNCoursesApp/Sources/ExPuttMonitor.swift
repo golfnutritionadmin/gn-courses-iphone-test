@@ -134,7 +134,7 @@ final class ExPuttMonitor: ObservableObject {
             }
             let message = errorPointer.map { String(cString: $0) }
             if let errorPointer { gn_exputt_free_string(errorPointer) }
-            return ExPuttConnectResult(session: session.map(OpaquePointer.init), error: message)
+            return ExPuttConnectResult(session: session, error: message)
         }.value
 
         guard let connected = result.session else {
