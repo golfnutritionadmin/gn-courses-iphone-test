@@ -13,7 +13,7 @@ private struct ExPuttPayload: Decodable {
     let putterSpeedMpsUnconfirmed: Double?
     let putterPathDeg: Double?
     let faceAngleDeg: Double?
-    let raw: [Double]?
+    let raw: [Double?]?
 }
 
 private struct ExPuttConnectResult: @unchecked Sendable {
