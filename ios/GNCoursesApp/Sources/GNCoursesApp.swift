@@ -170,6 +170,8 @@ final class R10Monitor: ObservableObject {
             try store.saveSessions(sessions)
         } catch {
             errorText = "Lokale SQLite-opslag kon niet worden geopend of hersteld: \(error.localizedDescription)"
+            phase = "Lokale opslag niet beschikbaar"
+            return
         }
 
         tasks.append(Task {
