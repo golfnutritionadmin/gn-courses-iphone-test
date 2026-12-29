@@ -44,4 +44,27 @@ final class ShotHistoryStoreTests: XCTestCase {
         XCTAssertNil(missing.value)
         XCTAssertEqual(missing.provenance, .unavailable)
     }
+
+    func testSessionHistoryPersistsAndCanBeClosed() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("GNSessionTests-\\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = SessionHistoryStore(directoryURL: directory)
+        let started = Date(timeIntervalSince1970: 1_798_531_200)
+        var session = GolfSession(id: "session-1", name: "Testtraining", startedAt: started)
+        session.shotCount = 3
+        session.lastShotAt = started.addingTimeInterval(90)
+        session.endedAt = started.addingTimeInterval(120)
+
+        try store.save([session])
+        let restored = try store.load()
+
+        XCTAssertEqual(restored.count, 1)
+        XCTAssertEqual(restored[0].id, "session-1")
+        XCTAssertEqual(restored[0].name, "Testtraining")
+        XCTAssertEqual(restored[0].shotCount, 3)
+        XCTAssertEqual(restored[0].lastShotAt, session.lastShotAt)
+        XCTAssertEqual(restored[0].endedAt, session.endedAt)
+        XCTAssertFalse(restored[0].isActive)
+    }
 }
