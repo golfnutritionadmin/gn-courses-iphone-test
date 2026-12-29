@@ -6,7 +6,7 @@ import GNExPutt
 private struct ExPuttPayload: Decodable {
     let type: String
     let message: String?
-    let packetID: String?
+    let packetID: Int?
     let comment: String?
     let ip: String?
     let firmware: String?
@@ -266,7 +266,7 @@ final class ExPuttMonitor: ObservableObject {
             connectionLost(payload.message ?? "De ExPutt-verbinding is verbroken.")
         case "unknown":
             // Keep the most recent unrecognized packet for diagnostics, never as a measurement.
-            lastUnknownEvent = [payload.packetID, payload.comment].compactMap { $0 }.joined(separator: " · ")
+            lastUnknownEvent = [payload.packetID.map(String.init), payload.comment].compactMap { $0 }.joined(separator: " · ")
         default:
             break
         }
