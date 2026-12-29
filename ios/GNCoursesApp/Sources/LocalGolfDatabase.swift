@@ -85,14 +85,6 @@ final class LocalGolfDatabase {
                 payload TEXT NOT NULL
             );
             CREATE INDEX IF NOT EXISTS sessions_started_at_idx ON sessions(started_at DESC);
-            CREATE TABLE IF NOT EXISTS bridge_events (
-                id TEXT PRIMARY KEY NOT NULL,
-                source TEXT NOT NULL,
-                event_type TEXT NOT NULL,
-                received_at REAL NOT NULL,
-                payload TEXT NOT NULL
-            );
-            CREATE INDEX IF NOT EXISTS bridge_events_received_at_idx ON bridge_events(received_at DESC);
             PRAGMA user_version=1;
             """)
         if shouldApplyFileProtection {
