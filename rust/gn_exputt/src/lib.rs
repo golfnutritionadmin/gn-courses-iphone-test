@@ -12,7 +12,7 @@ pub struct GnExPuttSession {
 
 fn c_string(value: String) -> *mut c_char {
     CString::new(value.replace('\0', "�"))
-        .unwrap_or_default()
+        .expect("interior NUL bytes were replaced")
         .into_raw()
 }
 
