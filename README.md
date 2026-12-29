@@ -1,23 +1,45 @@
-# GN Golf Simulator
+# GN Golf Bridge
 
-The current Render website is a visual prototype, not the hardware runtime. The native iOS proof of concept is being developed on branch `foundation/r10-native-poc`.
+GN Golf Bridge is a local-first native iPhone/iPad app for collecting golf swing and putting measurements from a Garmin Approach R10 and ExPutt RG at the same time.
 
-## Current scope
-- Create and close local golf practice sessions; associate new R10 shots with the active session.
-- Reconcile session shot counts from saved shots after app restart.
-- Native iOS shell with R10Kit BLE adapter.
-- R10 connection state, shot events, device info and battery stream.
-- Local JSON shot history with metric provenance.
-- Shot fields remain unavailable when the device does not report them.
-- No fabricated carry, total distance, or demo shots in live mode.
+## Current development scope — 0.2.0 (build 1)
 
-## Validation status
-- GitHub Actions successfully built the iOS Simulator app in run #3.
-- Version 0.1.2/0.1.3 adds XCTest coverage for shot history, metric validation and session persistence; the corrected CI test run is pending.
-- No physical iPhone/iPad + Garmin Approach R10 test has been performed.
-- Bluetooth behavior cannot be validated by the Simulator build.
+- Garmin Approach R10 over Bluetooth LE through the pinned R10Kit adapter.
+- ExPutt RG over local Wi-Fi using the pinned `threeputt` Rust client: UDP beacon discovery (port 9999), TCP/ZMTP 2.0 session (port 8889), keepalive and putt events.
+- Separate swing and putt records, with source, units and measurement provenance.
+- Local SQLite storage for shots, putts and practice sessions; each incoming shot/putt and its session count are committed in one database transaction.
+- Legacy JSON shot/session history is imported once when the SQLite database is empty; original JSON files are not deleted.
+- R10 and ExPutt adapters can run at the same time. ExPutt discovery/connection is user-initiated.
+- No cloud account, remote runtime, permanent computer or gateway is required at runtime.
 
-## Important
-R10Kit is unofficial and reverse-engineered, targets iOS 17+, and is pinned to a fixed revision. First package resolution needs internet; runtime capture is intended to be local. Preserve its MIT license notice when redistributing; see `THIRD-PARTY-NOTICES.md`.
+## Important measurement limits
 
-See `docs/architecture` and `docs/testing`.
+- ExPutt confirms ball speed and launch direction; putter path and face angle are available when tracked.
+- ExPutt field 4 is retained as raw data and marked estimated/unconfirmed, not presented as a verified putter-speed metric.
+- ExPutt does not measure vertical launch or spin. These remain unavailable.
+- The other ten ExPutt result fields are preserved as raw values and are not given invented meanings.
+- No synthetic live shots or fake hardware values are generated.
+
+## Awesome Golf
+
+The official Awesome Golf compatibility list includes Garmin Approach R10 but does not list ExPutt RG. The official Awesome Golf Assistant supports Garmin Approach R10 and Rapsodo MLM2PRO/MLM2XPRO, not ExPutt RG. No official external-putting input API was found in the published documentation reviewed for this milestone. Therefore GN Golf Bridge does not claim to inject ExPutt putts into Awesome Golf. See the audit for source links.
+
+## Build and validation
+
+The XcodeGen project builds the Rust ExPutt core for iOS device and Simulator. The Rust client is linked through a small C ABI. Swift Playgrounds' Package.swift path remains available for the R10-only package build when the Rust module is not linked; the ExPutt tab is intentionally not shown in that reduced package build.
+
+A first test version is not accepted until:
+1. Rust protocol tests pass.
+2. XcodeGen project generation and iOS Simulator build pass.
+3. XCTest persistence/provenance tests pass.
+4. Physical iPad + Garmin R10 and ExPutt RG tests confirm simultaneous use, real measurements, reconnect and persistence.
+
+No physical hardware test is claimed yet. Simulator success cannot validate BLE or ExPutt Wi-Fi hardware behavior.
+
+## Open-source components
+
+- R10Kit: MIT, pinned revision in `Package.swift` and `project.yml`.
+- threeputt: MIT option selected, exact crate version `0.3.1`, consumed as a Rust dependency; its source is not copied into this repository.
+- tenover and FlightHook: reviewed as protocol/architecture references; not linked into the iOS app. The existing iOS R10 BLE adapter remains R10Kit because tenover's documented BLE transport targets desktop operating systems, not iOS.
+
+See `THIRD-PARTY-NOTICES.md`, `docs/architecture` and `docs/testing`.
