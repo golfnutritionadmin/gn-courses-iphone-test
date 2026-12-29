@@ -302,7 +302,7 @@ struct SessionDetailView: View {
                     LabeledContent("Status", value: "Actief")
                 }
                 LabeledContent("Duur", value: durationText(analysis.duration))
-                LabeledContent("Slagen in sessie", value: "\(analysis.shots.count)")
+                LabeledContent("Totaal geregistreerd", value: "\(session.shotCount)")
             }
             Section("Gemiddelde en spreiding") {
                 summaryRow("Clubsnelheid", analysis.clubSpeed, unit: "m/s")
@@ -310,7 +310,7 @@ struct SessionDetailView: View {
                 summaryRow("Launch angle", analysis.launchAngle, unit: "°")
                 summaryRow("Totale spin", analysis.totalSpin, unit: "rpm")
             }
-            Section("Slagen") {
+            Section("Opgeslagen slagen (maximaal 500 in algemene historie)") {
                 if analysis.shots.isEmpty {
                     ContentUnavailableView("Nog geen gekoppelde slagen", systemImage: "figure.golf",
                         description: Text("Slagen worden hier getoond zodra ze tijdens deze sessie zijn opgeslagen."))
