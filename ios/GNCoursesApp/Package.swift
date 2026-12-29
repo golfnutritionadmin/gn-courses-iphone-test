@@ -7,7 +7,7 @@ let packageDirectory = URL(fileURLWithPath: #filePath).deletingLastPathComponent
 let exPuttFrameworkPath = packageDirectory.appendingPathComponent("GNExPutt.xcframework").path
 let includesExPutt = FileManager.default.fileExists(atPath: exPuttFrameworkPath)
 
-var appCapabilities = [
+var appCapabilities: [ProductSetting.IOSAppInfo.Capability] = [
     .bluetoothAlways(purposeString: "GN Golf Bridge gebruikt Bluetooth om verbinding te maken met je Garmin Approach R10 en slagen te ontvangen.")
 ]
 var appTargets: [Target] = []
