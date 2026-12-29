@@ -104,8 +104,8 @@ jobs:
           cp docs/testing/ACCEPTANCE-PLAN.md "$PACKAGE_DIR/ACCEPTANCE-PLAN.md"
           cp docs/testing/IPAD-PLAYGROUNDS-INSTALL.md "$PACKAGE_DIR/OPEN-ON-IPAD.md"
           cd "$RUNNER_TEMP"
-          zip -qr GN-Golf-Bridge-0.2.0-build2-Playgrounds.zip GN-Golf-Bridge-Playgrounds
-          cp "$RUNNER_TEMP/GN-Golf-Bridge-0.2.0-build2-Playgrounds.zip" "$GITHUB_WORKSPACE/"
+          zip -qr GN-Golf-Bridge-0.2.0-build3-Playgrounds.zip GN-Golf-Bridge-Playgrounds
+          cp "$RUNNER_TEMP/GN-Golf-Bridge-0.2.0-build3-Playgrounds.zip" "$GITHUB_WORKSPACE/"
       - name: Upload iPad Swift Playgrounds package
         uses: actions/upload-artifact@v4
         with:
