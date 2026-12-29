@@ -56,7 +56,7 @@ fn discover_inner(timeout_ms: u32) -> Result<String, String> {
 
 #[no_mangle]
 pub extern "C" fn gn_exputt_discover(timeout_ms: u32) -> *mut c_char {
-    let result = catch_unwind(discover_inner);
+    let result = catch_unwind(|| discover_inner(timeout_ms));
     match result {
         Ok(Ok(value)) => c_string(value),
         Ok(Err(error)) => c_string(error_json(error)),
@@ -152,6 +152,7 @@ pub unsafe extern "C" fn gn_exputt_poll(session: *mut GnExPuttSession) -> *mut c
             }).to_string()),
             Ok(Some(Event::CameraFrame(_))) => None,
             Err(error) => Some(error_json(error)),
+            _ => Some(serde_json::json!({"type":"unknownEvent"}).to_string()),
         }
     }));
 
