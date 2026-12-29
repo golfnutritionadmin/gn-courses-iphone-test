@@ -156,18 +156,21 @@ final class R10Monitor: ObservableObject {
                 }
                 self.shots.insert(record, at: 0)
                 self.shots = Array(self.shots.prefix(500))
-                if let sessionID = record.sessionID,
+                var shotWasPersisted = false
+                do {
+                    try self.historyStore.save(self.shots)
+                    shotWasPersisted = true
+                } catch {
+                    self.errorText = "Slag ontvangen, maar lokaal opslaan mislukte: \(error.localizedDescription)"
+                }
+                if shotWasPersisted,
+                   let sessionID = record.sessionID,
                    let index = self.sessions.firstIndex(where: { $0.id == sessionID }) {
                     self.sessions[index].shotCount += 1
                     self.sessions[index].lastShotAt = record.capturedAt
                     self.activeSession = self.sessions[index]
                     do { try self.sessionStore.save(self.sessions) }
-                    catch { self.sessionError = "Slag is ontvangen, maar sessie kon niet worden bijgewerkt: \(error.localizedDescription)" }
-                }
-                do {
-                    try self.historyStore.save(self.shots)
-                } catch {
-                    self.errorText = "Slag ontvangen, maar lokaal opslaan mislukte: \(error.localizedDescription)"
+                    catch { self.sessionError = "Slag is opgeslagen, maar sessie kon niet worden bijgewerkt: \(error.localizedDescription)" }
                 }
             }
         })
