@@ -25,7 +25,7 @@ Date: 29 December 2026
    - Stores measured ball speed and launch direction.
    - Stores putter path and face angle when supplied.
    - Stores all 16 raw fields.
-   - Field 4 is explicitly marked estimated/unconfirmed; unknown values are not given fabricated meanings.
+   - Field 4 is explicitly marked unconfirmed; unknown values are not given fabricated meanings.
    - Vertical launch and spin are unavailable, not zero.
 4. **Combined sessions**
    - ExPutt putts are linked to the active local training session and increment the same session activity count as R10 swings.
