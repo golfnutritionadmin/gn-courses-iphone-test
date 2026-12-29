@@ -5,7 +5,7 @@ Date: 29 December 2026
 - Standalone development branch: `bridge/first-test-version`.
 - Restore point before SQLite/ExPutt work: `checkpoint/pre-bridge-sqlite-2026-12-29`.
 - Base remains `foundation/r10-native-poc`; `main` is not modified.
-- App identity: GN Golf Bridge 0.2.0 (build 2).
+- App identity: GN Golf Bridge 0.2.0 (build 3).
 - The earlier GN Courses foundation is retained as the base; the first combined bridge implementation is isolated on this branch.
 
 ## Implemented in source (not yet accepted as a working hardware release)
@@ -16,7 +16,7 @@ Date: 29 December 2026
    - Previous JSON shot/session files are imported only when the corresponding SQLite tables are empty; source JSON files are not deleted.
    - Database uses WAL, FULL synchronous writes, busy timeout, schema version 1 and iOS file protection on the Documents directory and main database file.
 2. **ExPutt RG protocol adapter**
-   - Rust FFI wrapper consumes exact `threeputt = 0.3.1` dependency.
+   - Rust FFI wrapper consumes upstream `threeputt` 0.3.1 source pinned to commit `e27353cf08dbff3326b31495b56304ddbc6c2991`; the 0.3.1 crate was not yet published on crates.io at the time of the first CI run.
    - The iOS app uses a manually entered local IP and TCP port 8889 with the upstream ZMTP 2.0 session implementation. Apple TN3179 requires the multicast entitlement for receiving UDP broadcast on iOS; this app does not request it. The first test build therefore uses manual IP and TCP unicast only.
    - Rust client manages handshake, mat search, keepalive and putt events.
    - Swift screen provides manual IP entry, handedness, readiness-gated mat re-detection, connection status and last-event/unknown-packet diagnostics.
@@ -34,7 +34,7 @@ Date: 29 December 2026
 
 ## Open-source reuse and licensing
 - **R10Kit** remains the iOS BLE dependency, pinned to revision `c89c89b1d8fc55129bc56f7dd0c6809dc1f1ec33`, MIT.
-- **threeputt 0.3.1** is consumed as a Rust dependency, MIT option selected. Its source is not copied into this repository; license text is retained under `rust/gn_exputt/licenses`.
+- **threeputt 0.3.1** is consumed from the pinned upstream Git revision `e27353cf08dbff3326b31495b56304ddbc6c2991`, MIT option selected. Its source is not copied into this repository; license text is retained under `rust/gn_exputt/licenses`.
 - **tenover** was reviewed as a Garmin R10 protocol reference. It is not linked into the app; the current iOS BLE transport remains R10Kit.
 - **FlightHook** was reviewed as a bridge/adapter architecture reference. No FlightHook source is copied or linked.
 - threeputt describes itself as beta and says its ExPutt protocol was verified against one ExPutt RG on firmware 1.21.2176. This is not proof against the user's unit/firmware.
@@ -56,11 +56,11 @@ Sources:
 | Area | Source/code review | Automated result | Physical device |
 |---|---|---|---|
 | R10 BLE | Existing pinned R10Kit integration reviewed | Prior older revision compiled in CI run #3; current branch not yet built | Not run |
-| R10 shot mapping | Existing event mapping reviewed | New CI pending | Not run |
+| R10 shot mapping | Existing event mapping reviewed | Build-3 CI run #257 is queued; no successful result yet | Not run |
 | SQLite shots/sessions | Schema and transactions reviewed; XCTest added | Pending | Not run |
 | SQLite putts/session counts | Transaction and raw-data persistence tests added | Pending | Not run |
 | ExPutt UDP discovery | Not enabled; iOS multicast entitlement is not assumed | Not applicable | Not run |
-| ExPutt TCP/ZMTP | Uses upstream Client implementation through FFI | Rust tests/build pending | Not run |
+| ExPutt TCP/ZMTP | Uses upstream Client implementation through FFI | Rust tests/build pending; build-3 CI run #257 is queued | Not run |
 | Simultaneous R10 + ExPutt | Separate adapters and event persistence wired | No concurrency test result yet | Not run |
 | Reconnect | Bounded Swift reconnect loop in source | No network simulation test yet | Not run |
 | Awesome Golf external putting | No official interface found in reviewed public docs | Not applicable | Not run |
@@ -72,7 +72,7 @@ Sources:
 1. The iOS Simulator cannot prove CoreBluetooth or ExPutt local-network behavior.
 2. No physical iPad + Garmin Approach R10 + ExPutt RG test has been performed.
 3. Rust toolchain, iOS static-library link and C module import must pass CI before the combined XcodeGen build can be called compilable.
-4. The repository Package.swift conditionally includes the ExPutt binary target when `GNExPutt.xcframework` is present. CI now builds an iOS device + simulator XCFramework and packages the full Swift Playgrounds app for direct iPad opening; this artifact path has not yet been validated because CI is queued. The raw source checkout without the artifact omits the ExPutt tab.
+4. The repository Package.swift conditionally includes the ExPutt binary target when `GNExPutt.xcframework` is present. CI is configured to build an iOS device + simulator XCFramework and package a `.swiftpm` app for direct iPad opening; this artifact path has not yet been validated because build-3 run #257 is queued. The raw source checkout without the artifact omits the ExPutt tab.
 5. The app does not yet include a golf physics engine, shot tracer, Driving Range game, putting simulation, playable course engine, player profiles or a production Awesome Golf bridge. The current milestone is device capture and local data collection, not the complete simulator.
 6. No physical performance, memory, reconnect or background test is claimed.
 
