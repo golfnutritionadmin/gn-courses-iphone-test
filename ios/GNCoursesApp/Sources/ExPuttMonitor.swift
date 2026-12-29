@@ -8,8 +8,6 @@ private struct ExPuttPayload: Decodable {
     let message: String?
     let packetID: Int?
     let comment: String?
-    let ip: String?
-    let firmware: String?
     let launchDirectionDeg: Double?
     let ballSpeedMps: Double?
     let putterSpeedMpsUnconfirmed: Double?
@@ -29,13 +27,11 @@ private struct ExPuttConnectResult: @unchecked Sendable {
 final class ExPuttMonitor: ObservableObject {
     @Published private(set) var status = "Niet verbonden"
     @Published var ipAddress = UserDefaults.standard.string(forKey: "gn.exputt.ip") ?? ""
-    @Published private(set) var firmware: String?
     @Published private(set) var latestPutt: PuttRecord?
     @Published private(set) var errorText: String?
     @Published private(set) var lastEventAt: Date?
     @Published private(set) var lastEventType: String?
     @Published private(set) var lastUnknownEvent: String?
-    @Published private(set) var isDiscovering = false
     @Published private(set) var isConnected = false
     @Published private(set) var isReady = false
     @Published private(set) var isLeftHanded = UserDefaults.standard.bool(forKey: "gn.exputt.leftHanded")
@@ -47,62 +43,6 @@ final class ExPuttMonitor: ObservableObject {
     private var operationTask: Task<Void, Never>?
     private var reconnectTask: Task<Void, Never>?
     private var userStopped = true
-
-    func discoverAndConnect() {
-        stop()
-        userStopped = false
-        reconnectTask?.cancel()
-        errorText = nil
-        isDiscovering = true
-        status = "ExPutt zoeken op lokaal wifi-netwerk…"
-
-        operationTask = Task {
-            if !ipAddress.isEmpty, await connect(to: ipAddress) {
-                isDiscovering = false
-                return
-            }
-            guard !userStopped, !Task.isCancelled else {
-                isDiscovering = false
-                return
-            }
-
-            let result = await Task.detached(priority: .userInitiated) { () -> String in
-                guard let pointer = gn_exputt_discover(8_000) else {
-                    return "{\"type\":\"error\",\"message\":\"Geen antwoord van de ontdekkingsservice.\"}"
-                }
-                defer { gn_exputt_free_string(pointer) }
-                return String(cString: pointer)
-            }.value
-
-            isDiscovering = false
-            guard !userStopped, !Task.isCancelled else { return }
-            guard let data = result.data(using: .utf8),
-                  let payload = try? JSONDecoder().decode(ExPuttPayload.self, from: data) else {
-                status = "Geen ExPutt gevonden"
-                errorText = "Ongeldige reactie tijdens ExPutt-ontdekking."
-                return
-            }
-
-            switch payload.type {
-            case "discovered":
-                guard let ip = payload.ip else {
-                    status = "Geen ExPutt gevonden"
-                    errorText = "De ExPutt-beacon bevat geen geldig IP-adres."
-                    return
-                }
-                ipAddress = ip
-                UserDefaults.standard.set(ip, forKey: "gn.exputt.ip")
-                firmware = payload.firmware
-                _ = await connect(to: ip)
-            case "timeout":
-                status = "ExPutt niet gevonden"
-                errorText = "Controleer Mobile Mode, hetzelfde wifi-netwerk en Instellingen > Privacy en beveiliging > Lokaal netwerk voor GN Golf Bridge."
-            default:
-                status = "Ontdekken mislukt"
-                errorText = payload.message ?? "Onbekende netwerkfout."
-            }
-        }
-    }
 
     func connectManually() {
         stop()
@@ -137,7 +77,6 @@ final class ExPuttMonitor: ObservableObject {
         pollTask = nil
         closeSession()
         status = "Niet verbonden"
-        isDiscovering = false
         isConnected = false
         isReady = false
     }
@@ -316,7 +255,7 @@ final class ExPuttMonitor: ObservableObject {
                 }
             }
             reconnectTask = nil
-            if !userStopped { status = "Niet verbonden — controleer ExPutt en wifi." }
+            if !userStopped { status = "Niet verbonden — controleer IP-adres, Mobile Mode en wifi." }
         }
     }
 
