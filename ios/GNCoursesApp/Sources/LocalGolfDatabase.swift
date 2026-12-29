@@ -51,6 +51,13 @@ final class LocalGolfDatabase {
         }
 
         sqlite3_busy_timeout(handle, 5_000)
+        let versionStatement = try prepare("PRAGMA user_version;")
+        defer { sqlite3_finalize(versionStatement) }
+        guard sqlite3_step(versionStatement) == SQLITE_ROW else { throw databaseError() }
+        let existingSchemaVersion = sqlite3_column_int(versionStatement, 0)
+        guard existingSchemaVersion <= 1 else {
+            throw LocalGolfDatabaseError.execution("Database schema version \(existingSchemaVersion) is newer than this app.")
+        }
         try execute("""
             PRAGMA journal_mode=WAL;
             PRAGMA synchronous=FULL;
