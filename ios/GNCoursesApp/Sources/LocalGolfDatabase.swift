@@ -201,7 +201,7 @@ final class LocalGolfDatabase {
         try bind(putt.id, to: 1, in: statement)
         if let sessionID = putt.sessionID { try bind(sessionID, to: 2, in: statement) }
         else { sqlite3_bind_null(statement, 2) }
-        sqlite3_bind_double(statement, 3, putt.capturedAt.timeIntervalSince1970)
+        sqlite3_bind_double(statement, 3, putt.receivedAt.timeIntervalSince1970)
         try bind(payload, to: 4, in: statement)
         try stepDone(statement)
     }
