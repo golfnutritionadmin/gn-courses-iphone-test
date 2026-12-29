@@ -20,6 +20,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: nl.golfnutrition.gncourses
         PRODUCT_NAME: GN Courses
+        MARKETING_VERSION: 0.1.2
+        CURRENT_PROJECT_VERSION: 3
         INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "GN Courses gebruikt Bluetooth om verbinding te maken met je Garmin Approach R10 en slagen te ontvangen."
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: "5.0"
@@ -27,10 +29,24 @@ targets:
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"
         SUPPORTS_MACCATALYST: NO
         CODE_SIGNING_ALLOWED: NO
+  GNCoursesAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: GNCoursesApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: nl.golfnutrition.gncourses.tests
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   GNCoursesApp:
     build:
       targets:
         GNCoursesApp: all
+    test:
+      targets:
+        - GNCoursesAppTests
     run:
       config: Debug
