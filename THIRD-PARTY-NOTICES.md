@@ -69,7 +69,7 @@ SOFTWARE.
 - Exact dependency version: `0.3.1`
 - License option selected: MIT (the crate is dual-licensed MIT OR Apache-2.0).
 - Use: consumed as a Rust dependency and called through the GNExPutt C ABI; upstream source is not copied into this repository.
-- The upstream crate documents ExPutt RG discovery, ZMTP 2.0 framing, session flow and putt values. Its status is beta and hardware validation was against a single device/firmware version; validate with the user's own ExPutt RG before release.
+- The upstream crate includes ExPutt RG discovery code, ZMTP 2.0 framing, session flow and putt values. This iOS app uses the TCP client and does not invoke the UDP broadcast discovery path. Its status is beta and hardware validation was against a single device/firmware version; validate with the user's own ExPutt RG before release.
 
 ## tenover and FlightHook
 
