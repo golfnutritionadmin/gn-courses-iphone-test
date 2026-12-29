@@ -17,6 +17,7 @@ GnExPuttSession *gn_exputt_connect(const char *ip_text, uint8_t left_handed, cha
 
 /* Returns one JSON event, or NULL when no event is currently available. */
 char *gn_exputt_poll(GnExPuttSession *session);
+uint8_t gn_exputt_find_mat(GnExPuttSession *session, char **error_out);
 
 void gn_exputt_close(GnExPuttSession *session);
 void gn_exputt_destroy(GnExPuttSession *session);
