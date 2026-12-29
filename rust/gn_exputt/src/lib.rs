@@ -163,6 +163,40 @@ pub unsafe extern "C" fn gn_exputt_poll(session: *mut GnExPuttSession) -> *mut c
     }
 }
 
+
+#[no_mangle]
+pub unsafe extern "C" fn gn_exputt_find_mat(
+    session: *mut GnExPuttSession,
+    error_out: *mut *mut c_char,
+) -> u8 {
+    if !error_out.is_null() {
+        unsafe { *error_out = ptr::null_mut(); }
+    }
+    if session.is_null() {
+        if !error_out.is_null() {
+            unsafe { *error_out = c_string("ExPutt session is not connected".to_owned()); }
+        }
+        return 0;
+    }
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        let session = unsafe { &mut *session };
+        session.client.find_mat().map_err(|error| error.to_string())
+    }));
+    match result {
+        Ok(Ok(())) => 1,
+        Ok(Err(error)) => {
+            if !error_out.is_null() { unsafe { *error_out = c_string(error); } }
+            0
+        }
+        Err(_) => {
+            if !error_out.is_null() {
+                unsafe { *error_out = c_string("Unexpected panic while requesting ExPutt mat search".to_owned()); }
+            }
+            0
+        }
+    }
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn gn_exputt_close(session: *mut GnExPuttSession) {
     if session.is_null() { return; }
