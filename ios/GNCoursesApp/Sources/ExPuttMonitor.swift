@@ -194,6 +194,7 @@ final class ExPuttMonitor: ObservableObject {
             gn_exputt_free_string(errorPointer)
         }
         if result == 1 {
+            isReady = false
             status = "Mat opnieuw zoeken…"
             errorText = nil
         }
