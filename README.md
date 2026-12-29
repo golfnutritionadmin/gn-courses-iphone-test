@@ -2,7 +2,7 @@
 
 GN Golf Bridge is a local-first native iPhone/iPad app for collecting golf swing and putting measurements from a Garmin Approach R10 and ExPutt RG at the same time.
 
-## Current development scope — 0.2.0 (build 2)
+## Current development scope — 0.2.0 (build 3)
 
 - Garmin Approach R10 over Bluetooth LE through the pinned R10Kit adapter.
 - ExPutt RG over local Wi-Fi using the pinned `threeputt` Rust client: manual local IP connection, TCP/ZMTP 2.0 session (port 8889), keepalive and putt events.
