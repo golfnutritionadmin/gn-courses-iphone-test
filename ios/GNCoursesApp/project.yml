@@ -1,0 +1,36 @@
+name: GNCoursesApp
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  bundleIdPrefix: nl.golfnutrition
+packages:
+  R10Kit:
+    url: https://github.com/OSSGolf/unofficial-r10-ios-sdk
+    revision: c89c89b1d8fc55129bc56f7dd0c6809dc1f1ec33
+targets:
+  GNCoursesApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    dependencies:
+      - package: R10Kit
+        product: R10Kit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: nl.golfnutrition.gncourses
+        PRODUCT_NAME: GN Courses
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "GN Courses gebruikt Bluetooth om verbinding te maken met je Garmin Approach R10 en slagen te ontvangen."
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        SUPPORTS_MACCATALYST: NO
+        CODE_SIGNING_ALLOWED: NO
+schemes:
+  GNCoursesApp:
+    build:
+      targets:
+        GNCoursesApp: all
+    run:
+      config: Debug

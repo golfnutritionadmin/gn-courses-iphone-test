@@ -1,6 +1,12 @@
 import SwiftUI
 import R10Kit
 
+#if !SWIFT_PACKAGE
+extension Bundle {
+    static var module: Bundle { .main }
+}
+#endif
+
 @main
 struct GNCoursesApp: App {
     @StateObject private var monitor = R10Monitor()
