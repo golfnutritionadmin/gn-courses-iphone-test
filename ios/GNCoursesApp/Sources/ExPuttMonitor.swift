@@ -143,6 +143,8 @@ final class ExPuttMonitor: ObservableObject {
             isReady = false
             status = "Mat opnieuw zoeken…"
             errorText = nil
+        } else if errorText == nil {
+            errorText = "Mat opnieuw zoeken is mislukt."
         }
     }
 
