@@ -167,7 +167,7 @@ final class R10Monitor: ObservableObject {
                 let linkedPutts = putts.filter { $0.sessionID == sessions[index].id }
                 // Both histories are capped; never reduce saved lifetime totals.
                 sessions[index].shotCount = max(sessions[index].shotCount, linkedShots.count + linkedPutts.count)
-                let latestActivity = (linkedShots.map(\.capturedAt) + linkedPutts.map(\.capturedAt)).max()
+                let latestActivity = (linkedShots.map(\.capturedAt) + linkedPutts.map(\.receivedAt)).max()
                 if let latestActivity {
                     sessions[index].lastShotAt = max(sessions[index].lastShotAt ?? .distantPast, latestActivity)
                 }
@@ -209,7 +209,7 @@ final class R10Monitor: ObservableObject {
                 if let sessionID = record.sessionID,
                    let index = updatedSessions.firstIndex(where: { $0.id == sessionID }) {
                     updatedSessions[index].shotCount += 1
-                    updatedSessions[index].lastShotAt = record.receivedAt
+                    updatedSessions[index].lastShotAt = record.capturedAt
                     updatedSession = updatedSessions[index]
                 }
                 do {
@@ -251,7 +251,7 @@ final class R10Monitor: ObservableObject {
            let index = updatedSessions.firstIndex(where: { $0.id == activeSession.id }) {
             record.sessionID = activeSession.id
             updatedSessions[index].shotCount += 1
-            updatedSessions[index].lastShotAt = record.capturedAt
+            updatedSessions[index].lastShotAt = record.receivedAt
             updatedSession = updatedSessions[index]
         }
         do {
