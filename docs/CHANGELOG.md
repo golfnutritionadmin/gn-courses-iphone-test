@@ -5,6 +5,7 @@
 - Add the missing 1024×1024 GN Golf Bridge app icon.
 - Correct simulator/device Rust library search paths and coalesce redundant CI runs.
 - Keep ExPutt networking manual-IP only on iOS; do not rely on multicast entitlement.
+- Correct the iOS Local Network permission usage-description key.
 - Harden optional raw telemetry and unknown-packet decoding.
 
 
