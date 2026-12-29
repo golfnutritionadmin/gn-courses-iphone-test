@@ -2,12 +2,12 @@ name: iOS build validation
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, foundation/r10-native-poc]
     paths:
       - "ios/GNCoursesApp/**"
       - ".github/workflows/ios-build.yml"
   push:
-    branches: [main, "foundation/**"]
+    branches: [main, "foundation/**", "bridge/**"]
     paths:
       - "ios/GNCoursesApp/**"
       - ".github/workflows/ios-build.yml"
@@ -24,6 +24,12 @@ jobs:
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
+      - name: Test ExPutt protocol core
+        run: cargo test --manifest-path rust/gn_exputt/Cargo.toml
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate Xcode project
