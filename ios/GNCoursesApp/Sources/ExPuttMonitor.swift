@@ -38,6 +38,7 @@ final class ExPuttMonitor: ObservableObject {
 
     private var session: OpaquePointer?
     private var pollTask: Task<Void, Never>?
+    private var operationTask: Task<Void, Never>?
     private var reconnectTask: Task<Void, Never>?
     private var userStopped = true
     private var reconnectAttempts = 0
@@ -50,12 +51,12 @@ final class ExPuttMonitor: ObservableObject {
         isDiscovering = true
         status = "ExPutt zoeken op lokaal wifi-netwerk…"
 
-        Task {
+        operationTask = Task {
             if !ipAddress.isEmpty, await connect(to: ipAddress) {
                 isDiscovering = false
                 return
             }
-            guard !userStopped else {
+            guard !userStopped, !Task.isCancelled else {
                 isDiscovering = false
                 return
             }
@@ -107,7 +108,7 @@ final class ExPuttMonitor: ObservableObject {
             return
         }
         UserDefaults.standard.set(address, forKey: "gn.exputt.ip")
-        Task { _ = await connect(to: address) }
+        operationTask = Task { _ = await connect(to: address) }
     }
 
     func setHandedness(left: Bool) {
@@ -117,11 +118,13 @@ final class ExPuttMonitor: ObservableObject {
         let address = ipAddress
         stop()
         userStopped = false
-        Task { _ = await connect(to: address) }
+        operationTask = Task { _ = await connect(to: address) }
     }
 
     func stop() {
         userStopped = true
+        operationTask?.cancel()
+        operationTask = nil
         reconnectTask?.cancel()
         reconnectTask = nil
         pollTask?.cancel()
@@ -144,7 +147,7 @@ final class ExPuttMonitor: ObservableObject {
             return ExPuttConnectResult(session: session, error: message)
         }.value
 
-        guard !userStopped else {
+        guard !userStopped, !Task.isCancelled else {
             if let pending = result.session {
                 gn_exputt_close(pending)
                 gn_exputt_destroy(pending)
