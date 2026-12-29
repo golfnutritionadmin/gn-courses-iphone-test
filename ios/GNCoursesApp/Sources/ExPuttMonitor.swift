@@ -21,6 +21,10 @@ private struct ExPuttConnectResult: @unchecked Sendable {
     let error: String?
 }
 
+private struct ExPuttSessionHandle: @unchecked Sendable {
+    let pointer: OpaquePointer
+}
+
 /// Owns the ExPutt local-network TCP connection. Protocol framing is handled by
 /// the pinned threeputt Rust library through a small C ABI.
 @MainActor
@@ -42,6 +46,7 @@ final class ExPuttMonitor: ObservableObject {
     private var pollTask: Task<Void, Never>?
     private var operationTask: Task<Void, Never>?
     private var reconnectTask: Task<Void, Never>?
+    private var closeTask: Task<Void, Never>?
     private var userStopped = true
 
     func connectManually() {
@@ -82,6 +87,11 @@ final class ExPuttMonitor: ObservableObject {
     }
 
     private func connect(to address: String) async -> Bool {
+        if let closeTask {
+            await closeTask.value
+            self.closeTask = nil
+        }
+        guard !userStopped, !Task.isCancelled else { return false }
         status = "Verbinden met ExPutt RG…"
         let left = isLeftHanded
         let result = await Task.detached(priority: .userInitiated) { () -> ExPuttConnectResult in
@@ -236,12 +246,19 @@ final class ExPuttMonitor: ObservableObject {
     }
 
     private func closeSession() {
-        guard let session else { return }
-        gn_exputt_close(session)
-        gn_exputt_destroy(session)
+        guard let session else {
+            isConnected = false
+            isReady = false
+            return
+        }
         self.session = nil
         isConnected = false
         isReady = false
+        let handle = ExPuttSessionHandle(pointer: session)
+        closeTask = Task.detached(priority: .utility) {
+            gn_exputt_close(handle.pointer)
+            gn_exputt_destroy(handle.pointer)
+        }
     }
 }
 
