@@ -46,7 +46,7 @@ jobs:
             xcrun simctl list runtimes
             exit 1
           fi
-          DEVICE_TYPE_ID="$(xcrun simctl list devicetypes -j | python3 -c 'import json,sys; d=json.load(sys.stdin); v=next((x for x in d["devicetypes"] if x["name"]=="iPhone 17"), None); print(v["identifier"] if v else "")')"
+          DEVICE_TYPE_ID="$(xcrun simctl list devicetypes -j | python3 -c 'import json,sys; d=json.load(sys.stdin); a=d["devicetypes"]; v=next((x for x in a if x["name"]=="iPhone 17"), next((x for x in a if x["name"].startswith("iPhone")), None)); print(v["identifier"] if v else "")')"
           if [ -z "$DEVICE_TYPE_ID" ]; then
             echo "iPhone 17 simulator device type is not available on this runner."
             xcrun simctl list devicetypes
