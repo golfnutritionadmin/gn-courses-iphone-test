@@ -47,7 +47,7 @@ targets:
         MARKETING_VERSION: 0.2.0
         CURRENT_PROJECT_VERSION: 3
         INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "GN Golf Bridge gebruikt Bluetooth om verbinding te maken met je Garmin Approach R10 en slagen te ontvangen."
-        INFOPLIST_KEY_NSSLocalNetworkUsageDescription: "GN Golf Bridge zoekt op je lokale wifi-netwerk naar de ExPutt RG en ontvangt puttmetingen."
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "GN Golf Bridge zoekt op je lokale wifi-netwerk naar de ExPutt RG en ontvangt puttmetingen."
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
