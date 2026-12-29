@@ -116,6 +116,7 @@ final class R10Monitor: ObservableObject {
     private lazy var device = R10Device(connection: connection)
     private let historyStore = ShotHistoryStore()
     private let sessionStore = SessionHistoryStore()
+    private var database: LocalGolfDatabase?
     private var tasks: [Task<Void, Never>] = []
     private var started = false
     private var seenShotIDs = Set<UInt32>()
@@ -124,12 +125,22 @@ final class R10Monitor: ObservableObject {
         guard !started else { return }
         started = true
         do {
-            shots = try historyStore.load()
-        } catch {
-            errorText = "Lokale slaggeschiedenis kon niet worden gelezen: \(error.localizedDescription)"
-        }
-        do {
-            sessions = try sessionStore.load()
+            let store = try LocalGolfDatabase()
+            database = store
+
+            // One-time, non-destructive import from the earlier JSON prototype.
+            let legacyShots = try historyStore.load()
+            let legacySessions = try sessionStore.load()
+            if try store.loadShots().isEmpty, !legacyShots.isEmpty {
+                try store.saveShots(legacyShots)
+            }
+            if try store.loadSessions().isEmpty, !legacySessions.isEmpty {
+                try store.saveSessions(legacySessions)
+            }
+
+            shots = try store.loadShots()
+            sessions = try store.loadSessions()
+
             // An app termination closes an unfinished session rather than silently resuming it.
             let now = Date()
             for index in sessions.indices {
@@ -141,9 +152,9 @@ final class R10Monitor: ObservableObject {
                     sessions[index].lastShotAt = max(sessions[index].lastShotAt ?? .distantPast, latestLinkedShot)
                 }
             }
-            if !sessions.isEmpty { try sessionStore.save(sessions) }
+            try store.saveSessions(sessions)
         } catch {
-            sessionError = "Sessies konden niet worden hersteld: \(error.localizedDescription)"
+            errorText = "Lokale SQLite-opslag kon niet worden geopend of hersteld: \(error.localizedDescription)"
         }
 
         tasks.append(Task {
@@ -163,23 +174,28 @@ final class R10Monitor: ObservableObject {
                         continue
                     }
                 }
-                self.shots.insert(record, at: 0)
-                self.shots = Array(self.shots.prefix(500))
-                var shotWasPersisted = false
+                var updatedSession: GolfSession?
+                var updatedSessions = self.sessions
+                if let sessionID = record.sessionID,
+                   let index = updatedSessions.firstIndex(where: { $0.id == sessionID }) {
+                    updatedSessions[index].shotCount += 1
+                    updatedSessions[index].lastShotAt = record.capturedAt
+                    updatedSession = updatedSessions[index]
+                }
                 do {
-                    try self.historyStore.save(self.shots)
-                    shotWasPersisted = true
+                    guard let database = self.database else {
+                        throw LocalGolfDatabaseError.open("Database is niet beschikbaar")
+                    }
+                    try database.recordShot(record, updatedSession: updatedSession)
+                    self.shots.insert(record, at: 0)
+                    self.shots = Array(self.shots.prefix(500))
+                    if let updatedSession {
+                        self.sessions = updatedSessions
+                        self.activeSession = updatedSession
+                    }
+                    self.errorText = nil
                 } catch {
                     self.errorText = "Slag ontvangen, maar lokaal opslaan mislukte: \(error.localizedDescription)"
-                }
-                if shotWasPersisted,
-                   let sessionID = record.sessionID,
-                   let index = self.sessions.firstIndex(where: { $0.id == sessionID }) {
-                    self.sessions[index].shotCount += 1
-                    self.sessions[index].lastShotAt = record.capturedAt
-                    self.activeSession = self.sessions[index]
-                    do { try self.sessionStore.save(self.sessions) }
-                    catch { self.sessionError = "Slag is opgeslagen, maar sessie kon niet worden bijgewerkt: \(error.localizedDescription)" }
                 }
             }
         })
@@ -205,8 +221,11 @@ final class R10Monitor: ObservableObject {
         let session = GolfSession(name: "Sessie \(formatter.string(from: Date()))")
         sessions.insert(session, at: 0)
         activeSession = session
-        do { try sessionStore.save(sessions); sessionError = nil }
-        catch {
+        do {
+            guard let database else { throw LocalGolfDatabaseError.open("Database is niet beschikbaar") }
+            try database.saveSessions(sessions)
+            sessionError = nil
+        } catch {
             sessions.removeAll { $0.id == session.id }
             activeSession = nil
             sessionError = "Sessie kon niet worden gestart: \(error.localizedDescription)"
@@ -218,8 +237,11 @@ final class R10Monitor: ObservableObject {
               let index = sessions.firstIndex(where: { $0.id == activeSession.id }) else { return }
         sessions[index].endedAt = Date()
         self.activeSession = nil
-        do { try sessionStore.save(sessions); sessionError = nil }
-        catch {
+        do {
+            guard let database else { throw LocalGolfDatabaseError.open("Database is niet beschikbaar") }
+            try database.saveSessions(sessions)
+            sessionError = nil
+        } catch {
             sessions[index].endedAt = nil
             self.activeSession = sessions[index]
             sessionError = "Sessie kon niet worden afgesloten: \(error.localizedDescription)"
