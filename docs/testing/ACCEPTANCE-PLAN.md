@@ -53,8 +53,9 @@
 - [ ] No device identifiers, serials, IP addresses or raw telemetry are sent to cloud services.
 
 ### Awesome Golf
+- [ ] Verify the R10 release/resume handoff: release from GN Golf Bridge, connect R10 directly to Awesome Golf, then return and resume GN Golf Bridge.
+- [ ] Do not attempt simultaneous R10 BLE connections; Awesome Golf documents only one active connection at a time.
 - [ ] Do not claim ExPutt putt forwarding unless Awesome Golf documents and verifies an official external-putting interface.
-- [ ] R10 may be used directly with Awesome Golf through its officially supported connection.
 - [ ] No reverse-engineered Awesome Golf integration, protocol bypass or synthetic putt injection.
 
 ## 1. Later simulator features — separate acceptance gates
