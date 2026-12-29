@@ -106,8 +106,7 @@ final class ExPuttMonitor: ObservableObject {
 
         guard !userStopped, !Task.isCancelled else {
             if let pending = result.session {
-                gn_exputt_close(pending)
-                gn_exputt_destroy(pending)
+                scheduleClose(pending)
             }
             return false
         }
@@ -254,6 +253,10 @@ final class ExPuttMonitor: ObservableObject {
         self.session = nil
         isConnected = false
         isReady = false
+        scheduleClose(session)
+    }
+
+    private func scheduleClose(_ session: OpaquePointer) {
         let handle = ExPuttSessionHandle(pointer: session)
         closeTask = Task.detached(priority: .utility) {
             gn_exputt_close(handle.pointer)
