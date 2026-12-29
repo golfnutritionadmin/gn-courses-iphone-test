@@ -144,13 +144,14 @@ final class R10Monitor: ObservableObject {
             database = store
 
             // One-time, non-destructive import from the earlier JSON prototype.
-            let legacyShots = try historyStore.load()
-            let legacySessions = try sessionStore.load()
-            if try store.loadShots().isEmpty, !legacyShots.isEmpty {
-                try store.saveShots(legacyShots)
+            // Do not touch legacy files once the corresponding SQLite table has data.
+            if try store.loadShots().isEmpty {
+                let legacyShots = try historyStore.load()
+                if !legacyShots.isEmpty { try store.saveShots(legacyShots) }
             }
-            if try store.loadSessions().isEmpty, !legacySessions.isEmpty {
-                try store.saveSessions(legacySessions)
+            if try store.loadSessions().isEmpty {
+                let legacySessions = try sessionStore.load()
+                if !legacySessions.isEmpty { try store.saveSessions(legacySessions) }
             }
 
             shots = try store.loadShots()
