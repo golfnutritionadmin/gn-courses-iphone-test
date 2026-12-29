@@ -9,7 +9,7 @@ GN Golf Bridge is a local-first native iPhone/iPad app for collecting golf swing
 - Separate swing and putt records, with source, units and measurement provenance.
 - Local SQLite storage for shots, putts and practice sessions; each incoming shot/putt and its session count are committed in one database transaction.
 - Legacy JSON shot/session history is imported once when the SQLite database is empty; original JSON files are not deleted.
-- R10 and ExPutt adapters can run at the same time. ExPutt connection is user-initiated and uses a manually entered local IP.
+- R10 and ExPutt use independent adapters; simultaneous hardware operation is not yet validated. ExPutt connection is user-initiated and uses a manually entered local IP.
 - No cloud account, remote runtime, permanent computer or gateway is required at runtime.
 
 ## Important measurement limits
