@@ -9,6 +9,8 @@ struct ExPuttScreen: View {
         NavigationStack {
             List {
                 Section("ExPutt RG — wifi") {
+                    Text("Zet de ExPutt RG in Mobile Mode en verbind hem met hetzelfde wifi-netwerk als de iPad.")
+                        .font(.caption).foregroundStyle(.secondary)
                     LabeledContent("Status", value: exputt.status)
                     if let firmware = exputt.firmware {
                         LabeledContent("Firmware", value: firmware)
@@ -48,6 +50,9 @@ struct ExPuttScreen: View {
                     }
                     if let error = monitor.sessionError {
                         Text(error).foregroundStyle(.red)
+                    }
+                    if let eventType = exputt.lastEventType {
+                        LabeledContent("Laatste protocolbericht", value: eventType)
                     }
                     if let lastEvent = exputt.lastEventAt {
                         LabeledContent("Laatste apparaatbericht", value: lastEvent.formatted(date: .omitted, time: .standard))
