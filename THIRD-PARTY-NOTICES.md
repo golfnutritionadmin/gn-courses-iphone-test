@@ -76,3 +76,7 @@ SOFTWARE.
 - tenover: https://github.com/divotmaker/10over — reviewed as a Garmin R10 protocol reference; not linked into the iOS app.
 - FlightHook: https://github.com/divotmaker/flighthook — reviewed for device-adapter and routing architecture; no FlightHook source is copied or linked.
 - The current iOS R10 adapter remains R10Kit; the current ExPutt adapter uses threeputt.
+
+## Transitive Rust dependencies — release gate
+
+The Rust crate's transitive dependencies are resolved by Cargo. A committed `Cargo.lock` and a complete machine-generated license inventory for every resolved transitive crate have not yet been reviewed. The direct dependency notices above are not a substitute for that full inventory. Complete and review the lockfile/license bundle before any external distribution or App Store submission.
