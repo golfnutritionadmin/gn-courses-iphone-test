@@ -206,7 +206,7 @@ pub unsafe extern "C" fn gn_exputt_close(session: *mut GnExPuttSession) {
     // Flush the final protocol messages, half-close the sending direction, then
     // drain the device's final bytes so the TCP session ends cleanly.
     let _ = session.client.poll();
-    let stream = session.client.get_ref();
+    let mut stream = session.client.get_ref();
     use std::net::Shutdown;
     let _ = stream.shutdown(Shutdown::Write);
     let _ = stream.set_nonblocking(false);
