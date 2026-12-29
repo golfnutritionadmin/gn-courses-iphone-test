@@ -30,15 +30,17 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
+      - name: Generate Rust dependency lockfile
+        run: cargo generate-lockfile --manifest-path rust/gn_exputt/Cargo.toml
       - name: Test ExPutt protocol core
-        run: cargo test --manifest-path rust/gn_exputt/Cargo.toml
+        run: cargo test --manifest-path rust/gn_exputt/Cargo.toml --locked
       - name: Build ExPutt iOS libraries and XCFramework
         shell: bash
         run: |
           set -euo pipefail
-          cargo build --manifest-path rust/gn_exputt/Cargo.toml --target aarch64-apple-ios --release
-          cargo build --manifest-path rust/gn_exputt/Cargo.toml --target aarch64-apple-ios-sim --release
-          cargo build --manifest-path rust/gn_exputt/Cargo.toml --target x86_64-apple-ios --release
+          cargo build --locked --manifest-path rust/gn_exputt/Cargo.toml --target aarch64-apple-ios --release
+          cargo build --locked --manifest-path rust/gn_exputt/Cargo.toml --target aarch64-apple-ios-sim --release
+          cargo build --locked --manifest-path rust/gn_exputt/Cargo.toml --target x86_64-apple-ios --release
           lipo -create \
             rust/gn_exputt/target/aarch64-apple-ios-sim/release/libgn_exputt.a \
             rust/gn_exputt/target/x86_64-apple-ios/release/libgn_exputt.a \
