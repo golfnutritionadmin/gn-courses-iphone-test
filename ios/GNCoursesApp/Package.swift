@@ -42,7 +42,7 @@ let package = Package(
             bundleIdentifier: "nl.golfnutrition.gngolfbridge",
             displayVersion: "0.2.0",
             bundleVersion: "2",
-            appIcon: .placeholder(icon: .running),
+            appIcon: .asset("AppIcon"),
             accentColor: .presetColor(.green),
             supportedDeviceFamilies: [.pad, .phone],
             supportedInterfaceOrientations: [.portrait, .landscapeLeft, .landscapeRight],
