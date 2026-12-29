@@ -268,12 +268,14 @@ final class R10Monitor: ObservableObject {
             errorText = "Lokale opslag is niet beschikbaar; R10 kan niet veilig worden vrijgegeven."
             return
         }
-        for task in tasks { task.cancel() }
+        let stoppingTasks = tasks
+        for task in stoppingTasks { task.cancel() }
         tasks.removeAll()
         if transportStarted {
             await device.stop()
             await connection.shutdown()
         }
+        for task in stoppingTasks { await task.value }
         transportStarted = false
         isR10ReleasedForAwesomeGolf = true
         seenShotIDs.removeAll()
