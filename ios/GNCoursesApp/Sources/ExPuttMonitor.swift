@@ -47,7 +47,6 @@ final class ExPuttMonitor: ObservableObject {
     private var operationTask: Task<Void, Never>?
     private var reconnectTask: Task<Void, Never>?
     private var userStopped = true
-    private var reconnectAttempts = 0
 
     func discoverAndConnect() {
         stop()
@@ -174,7 +173,6 @@ final class ExPuttMonitor: ObservableObject {
         isConnected = true
         ipAddress = address
         UserDefaults.standard.set(address, forKey: "gn.exputt.ip")
-        reconnectAttempts = 0
         errorText = nil
         lastEventAt = Date()
         status = "Verbonden — protocol initialiseren…"
@@ -286,7 +284,6 @@ final class ExPuttMonitor: ObservableObject {
                 if Task.isCancelled || userStopped { break }
                 try? await Task.sleep(for: .seconds(delay))
                 if Task.isCancelled || userStopped { break }
-                reconnectAttempts += 1
                 if await connect(to: ipAddress) {
                     reconnectTask = nil
                     return
