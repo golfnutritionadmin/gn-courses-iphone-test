@@ -1,0 +1,37 @@
+import XCTest
+@testable import GNCoursesApp
+
+final class ShotHistoryStoreTests: XCTestCase {
+    func testShotHistoryRoundTripsAndCanBeCleared() throws {
+        let store = ShotHistoryStore()
+        let capturedAt = Date(timeIntervalSince1970: 1_798_531_200)
+        let shot = ShotRecord(
+            id: "test-r10-shot-1",
+            deviceShotID: 42,
+            capturedAt: capturedAt,
+            device: "Garmin Approach R10",
+            shotType: "ballStrike",
+            clubSpeed: MetricReading(value: 42.5, unit: "m/s", provenance: .measured, sourceDetail: "R10"),
+            ballSpeed: MetricReading(value: 61.2, unit: "m/s", provenance: .measured, sourceDetail: "R10"),
+            launchAngle: MetricReading(value: 13.4, unit: "deg", provenance: .measured, sourceDetail: "R10"),
+            launchDirection: MetricReading(value: -1.2, unit: "deg", provenance: .measured, sourceDetail: "R10"),
+            totalSpin: MetricReading(value: 2_450, unit: "rpm", provenance: .derived, sourceDetail: "ratio"),
+            spinAxis: MetricReading(value: 4.1, unit: "deg", provenance: .derived, sourceDetail: "ratio")
+        )
+
+        try store.save([shot])
+        let restored = try store.load()
+
+        XCTAssertEqual(restored.count, 1)
+        XCTAssertEqual(restored[0].id, shot.id)
+        XCTAssertEqual(restored[0].deviceShotID, shot.deviceShotID)
+        XCTAssertEqual(restored[0].capturedAt, shot.capturedAt)
+        XCTAssertEqual(restored[0].clubSpeed.value, 42.5)
+        XCTAssertEqual(restored[0].ballSpeed.unit, "m/s")
+        XCTAssertEqual(restored[0].totalSpin.provenance, .derived)
+        XCTAssertEqual(restored[0].spinAxis.sourceDetail, "ratio")
+
+        try store.save([])
+        XCTAssertTrue(try store.load().isEmpty)
+    }
+}
