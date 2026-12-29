@@ -84,7 +84,10 @@ final class LocalGolfDatabase {
         sqlite3_bind_int(statement, 1, Int32(safeLimit))
 
         var records: [ShotRecord] = []
-        while sqlite3_step(statement) == SQLITE_ROW {
+        while true {
+            let result = sqlite3_step(statement)
+            if result == SQLITE_DONE { break }
+            guard result == SQLITE_ROW else { throw databaseError() }
             guard let text = sqlite3_column_text(statement, 0) else { throw LocalGolfDatabaseError.invalidPayload }
             let data = Data(String(cString: text).utf8)
             records.append(try JSONDecoder().decode(ShotRecord.self, from: data))
@@ -96,7 +99,10 @@ final class LocalGolfDatabase {
         let statement = try prepare("SELECT payload FROM sessions ORDER BY started_at DESC, rowid DESC;")
         defer { sqlite3_finalize(statement) }
         var records: [GolfSession] = []
-        while sqlite3_step(statement) == SQLITE_ROW {
+        while true {
+            let result = sqlite3_step(statement)
+            if result == SQLITE_DONE { break }
+            guard result == SQLITE_ROW else { throw databaseError() }
             guard let text = sqlite3_column_text(statement, 0) else { throw LocalGolfDatabaseError.invalidPayload }
             records.append(try JSONDecoder().decode(GolfSession.self, from: Data(String(cString: text).utf8)))
         }
@@ -201,7 +207,14 @@ final class LocalGolfDatabase {
     }
 
     private func bind(_ value: String, to index: Int32, in statement: OpaquePointer) {
-        sqlite3_bind_text(statement, index, value, -1, sqliteTransient)
+        value.withCString { pointer in
+            sqlite3_bind_text(statement, index, pointer, -1, sqliteTransient)
+        }
+    }
+
+    private func databaseError() -> LocalGolfDatabaseError {
+        let message = handle.map { String(cString: sqlite3_errmsg($0)) } ?? "SQLite operation failed"
+        return .execution(message)
     }
 
     private func stepDone(_ statement: OpaquePointer) throws {
