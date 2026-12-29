@@ -445,6 +445,23 @@ struct R10Screen: View {
                     if let fw = monitor.deviceInfo?.firmware { LabeledContent("Firmware", value: fw) }
                     if let err = monitor.errorText { Text(err).foregroundStyle(.red) }
                 }
+                Section("Gebruik met Awesome Golf") {
+                    Text("De Garmin R10 kan maar met één apparaat tegelijk actief verbonden zijn. Awesome Golf ondersteunt de R10 rechtstreeks, maar GN Golf Bridge kan de R10 niet tegelijk uitlezen.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    if monitor.isR10ReleasedForAwesomeGolf {
+                        Label("R10 vrijgegeven voor Awesome Golf", systemImage: "checkmark.circle")
+                            .foregroundStyle(.green)
+                        Text("GN Golf Bridge ontvangt in deze modus geen R10-slagen. De ExPutt-verbinding is niet gegarandeerd actief wanneer deze app op de achtergrond staat.")
+                            .font(.caption).foregroundStyle(.secondary)
+                        Button("R10 terug naar GN Golf Bridge") {
+                            Task { await monitor.resumeR10InBridge() }
+                        }
+                    } else {
+                        Button("R10 vrijgeven voor Awesome Golf") {
+                            Task { await monitor.releaseR10ForAwesomeGolf() }
+                        }
+                    }
+                }
                 Section("Trainingssessie") {
                     if let session = monitor.activeSession {
                         LabeledContent("Actief", value: session.name)
