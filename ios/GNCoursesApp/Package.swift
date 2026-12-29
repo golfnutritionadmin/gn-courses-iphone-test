@@ -11,7 +11,7 @@ let package = Package(
             targets: ["GNCoursesApp"],
             bundleIdentifier: "nl.golfnutrition.gncourses",
             displayVersion: "0.1.3",
-            bundleVersion: "4",
+            bundleVersion: "5",
             appIcon: .placeholder(icon: .running),
             accentColor: .presetColor(.green),
             supportedDeviceFamilies: [.pad, .phone],
