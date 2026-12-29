@@ -213,7 +213,7 @@ final class R10Monitor: ObservableObject {
                 let record = ShotRecord.make(from: event, sessionID: self.activeSession?.id)
                 if let deviceID = record.deviceShotID {
                     guard self.seenShotIDs.insert(deviceID).inserted else {
-                        self.errorText = "Dubbele R10-slag-ID \\(deviceID) binnen dezelfde verbinding genegeerd."
+                        self.errorText = "Dubbele R10-slag-ID \(deviceID) binnen dezelfde verbinding genegeerd."
                         continue
                     }
                 }
@@ -238,7 +238,7 @@ final class R10Monitor: ObservableObject {
                     }
                     self.errorText = nil
                 } catch {
-                    self.errorText = "Slag ontvangen, maar lokaal opslaan mislukte: \\(error.localizedDescription)"
+                    self.errorText = "Slag ontvangen, maar lokaal opslaan mislukte: \(error.localizedDescription)"
                 }
             }
         })
@@ -257,7 +257,7 @@ final class R10Monitor: ObservableObject {
         tasks.append(Task {
             for await issue in device.errors {
                 if Task.isCancelled { break }
-                self.errorText = "R10-melding: \\(String(describing: issue.code ?? .unknown))"
+                self.errorText = "R10-melding: \(String(describing: issue.code ?? .unknown))"
             }
         })
         tasks.append(Task { await connection.start() })
