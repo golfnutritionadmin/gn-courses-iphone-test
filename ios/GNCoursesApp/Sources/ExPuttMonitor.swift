@@ -243,6 +243,28 @@ final class ExPuttMonitor: ObservableObject {
                     return
                 }
             }
+            if !userStopped {
+                status = "Opnieuw zoeken naar ExPutt…"
+                isDiscovering = true
+                let discovery = await Task.detached(priority: .userInitiated) { () -> String in
+                    guard let pointer = gn_exputt_discover(8_000) else { return "{\\"type\\":\\"timeout\\"}" }
+                    defer { gn_exputt_free_string(pointer) }
+                    return String(cString: pointer)
+                }.value
+                isDiscovering = false
+                if let data = discovery.data(using: .utf8),
+                   let payload = try? JSONDecoder().decode(ExPuttPayload.self, from: data),
+                   payload.type == "discovered",
+                   let newAddress = payload.ip {
+                    ipAddress = newAddress
+                    firmware = payload.firmware
+                    UserDefaults.standard.set(newAddress, forKey: "gn.exputt.ip")
+                    if await connect(to: newAddress) {
+                        reconnectTask = nil
+                        return
+                    }
+                }
+            }
             reconnectTask = nil
             if !userStopped { status = "Niet verbonden — controleer ExPutt en wifi." }
         }
