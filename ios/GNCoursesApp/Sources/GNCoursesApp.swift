@@ -10,11 +10,16 @@ extension Bundle {
 @main
 struct GNCoursesApp: App {
     @StateObject private var monitor = R10Monitor()
+    @StateObject private var exputt = ExPuttMonitor()
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(monitor)
-                .task { monitor.start() }
+                .environmentObject(exputt)
+                .task {
+                    monitor.start()
+                    exputt.onPutt = { [weak monitor] putt in monitor?.recordPutt(putt) }
+                }
                 .preferredColorScheme(.dark)
         }
     }
@@ -298,6 +303,7 @@ struct RootView: View {
         TabView {
             HomeView().tabItem { Label("Home", systemImage: "house.fill") }
             R10Screen().tabItem { Label("Garmin R10", systemImage: "dot.radiowaves.left.and.right") }
+            ExPuttScreen().tabItem { Label("ExPutt RG", systemImage: "wifi") }
         }
         .tint(Color(red: 0.72, green: 0.86, blue: 0.52))
     }
@@ -309,7 +315,7 @@ struct BrandHeader: View {
             Image("golf-nutrition-logo", bundle: .module)
                 .resizable().scaledToFit().frame(maxWidth: 180, maxHeight: 52)
             Spacer()
-            Text("GN COURSES").font(.caption.bold()).tracking(2).foregroundStyle(.secondary)
+            Text("GN GOLF BRIDGE").font(.caption.bold()).tracking(2).foregroundStyle(.secondary)
         }
     }
 }
