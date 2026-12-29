@@ -70,7 +70,7 @@ struct PuttRecord: Identifiable, Codable {
         putterSpeedMpsUnconfirmed: Double?,
         putterPathDeg: Double?,
         faceAngleDeg: Double?,
-        rawValues: [Double]
+        rawValues: [Double?]
     ) {
         self.id = id
         self.sessionID = sessionID
@@ -88,7 +88,10 @@ struct PuttRecord: Identifiable, Codable {
         self.faceAngle = Self.reading(faceAngleDeg, unit: "deg", detail: "ExPutt RG")
         self.verticalLaunch = .unavailable("deg")
         self.totalSpin = .unavailable("rpm")
-        self.rawValues = rawValues.map { $0.isFinite ? $0 : nil }
+        self.rawValues = rawValues.map { value in
+            guard let value, value.isFinite else { return nil }
+            return value
+        }
     }
 
     private static func reading(
