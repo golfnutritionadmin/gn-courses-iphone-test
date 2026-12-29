@@ -1,5 +1,6 @@
 import SwiftUI
 import R10Kit
+import AudioToolbox
 
 #if !SWIFT_PACKAGE
 extension Bundle {
@@ -132,6 +133,7 @@ final class R10Monitor: ObservableObject {
     private var tasks: [Task<Void, Never>] = []
     private var started = false
     private var seenShotIDs = Set<UInt32>()
+    private var wasReady = false
 
     func start() {
         guard !started else { return }
@@ -178,7 +180,13 @@ final class R10Monitor: ObservableObject {
             await device.start()
             for await next in connection.phases {
                 await device.notifyPhaseChange(next)
-                if next == .ready { self.seenShotIDs.removeAll() }
+                if next == .ready {
+                    self.seenShotIDs.removeAll()
+                    if !self.wasReady { AudioServicesPlaySystemSound(1007) }
+                    self.wasReady = true
+                } else {
+                    self.wasReady = false
+                }
                 self.phase = Self.label(next)
             }
         })
@@ -332,6 +340,9 @@ struct BrandHeader: View {
 
 struct HomeView: View {
     @EnvironmentObject private var monitor: R10Monitor
+    #if canImport(GNExPutt)
+    @EnvironmentObject private var exputt: ExPuttMonitor
+    #endif
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 22) {
@@ -349,7 +360,21 @@ struct HomeView: View {
                     Label("Garmin R10 openen", systemImage: "arrow.right")
                         .frame(maxWidth: .infinity).padding()
                 }.buttonStyle(.borderedProminent)
+                #if canImport(GNExPutt)
+                Label("ExPutt RG: \(exputt.status)", systemImage: "wifi")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                #endif
                 Spacer()
+                HStack {
+                    if monitor.phase == "Verbonden – meetklaar" {
+                        Text("READY")
+                            .font(.caption.bold()).tracking(1)
+                            .padding(.horizontal, 10).padding(.vertical, 6)
+                            .background(.green.opacity(0.18), in: Capsule())
+                            .foregroundStyle(.green)
+                    }
+                    Spacer()
+                }
             }.padding().navigationBarHidden(true)
         }
     }
