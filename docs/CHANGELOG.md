@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.3 (build 4) — Local golf sessions
+- Add local golf-session records with start/end timestamps and shot counts.
+- Associate new R10 shots with the currently active session; shots outside a session remain in general history.
+- Persist session history separately from shot history to preserve the existing shot-history JSON format.
+- Reconcile session shot counts from persisted shot records at app launch; unfinished sessions are closed on restart.
+- Save each shot before updating its session count to avoid counting a shot that failed to persist.
+- Add session persistence XCTest coverage. CI execution is pending.
+
 ## 0.1.2 (build 3) — Persistence testability
 - Add an iOS Simulator XCTest target for the local shot-history store.
 - Verify JSON persistence round-trips IDs, timestamps, metric values, units and provenance.
