@@ -39,6 +39,7 @@ struct MetricReading: Codable {
 
 struct ShotRecord: Identifiable, Codable {
     let id: String
+    var sessionID: String? = nil
     let deviceShotID: UInt32?
     let capturedAt: Date
     let device: String
@@ -50,7 +51,7 @@ struct ShotRecord: Identifiable, Codable {
     let totalSpin: MetricReading
     let spinAxis: MetricReading
 
-    static func make(from event: R10ShotEvent) -> ShotRecord {
+    static func make(from event: R10ShotEvent, sessionID: String? = nil) -> ShotRecord {
         let m = event.metrics
         let spinDetail = m.ballMetrics?.spinCalcType?.displayName
         let spinProvenance: MeasurementProvenance = m.ballMetrics?.spinCalcType == .measured ? .measured : (m.ballMetrics?.totalSpin == nil ? .unavailable : .derived)
@@ -58,6 +59,7 @@ struct ShotRecord: Identifiable, Codable {
         let stableID = "r10-\(UUID().uuidString)"
         return ShotRecord(
             id: stableID,
+            sessionID: sessionID,
             deviceShotID: deviceID,
             capturedAt: event.wallClockImpactAt,
             device: "Garmin Approach R10",
@@ -101,9 +103,13 @@ final class R10Monitor: ObservableObject {
     @Published private(set) var deviceInfo: R10DeviceInfo?
     @Published private(set) var shots: [ShotRecord] = []
     @Published private(set) var errorText: String?
+    @Published private(set) var sessions: [GolfSession] = []
+    @Published private(set) var activeSession: GolfSession?
+    @Published private(set) var sessionError: String?
     private let connection = R10Connection()
     private lazy var device = R10Device(connection: connection)
     private let historyStore = ShotHistoryStore()
+    private let sessionStore = SessionHistoryStore()
     private var tasks: [Task<Void, Never>] = []
     private var started = false
     private var seenShotIDs = Set<UInt32>()
@@ -116,6 +122,17 @@ final class R10Monitor: ObservableObject {
         } catch {
             errorText = "Lokale slaggeschiedenis kon niet worden gelezen: \(error.localizedDescription)"
         }
+        do {
+            sessions = try sessionStore.load()
+            // An app termination closes an unfinished session rather than silently resuming it.
+            let now = Date()
+            for index in sessions.indices where sessions[index].isActive {
+                sessions[index].endedAt = now
+            }
+            if !sessions.isEmpty { try sessionStore.save(sessions) }
+        } catch {
+            sessionError = "Sessies konden niet worden hersteld: \(error.localizedDescription)"
+        }
 
         tasks.append(Task {
             await device.start()
@@ -127,7 +144,7 @@ final class R10Monitor: ObservableObject {
         })
         tasks.append(Task {
             for await event in device.shotEvents {
-                let record = ShotRecord.make(from: event)
+                let record = ShotRecord.make(from: event, sessionID: self.activeSession?.id)
                 if let deviceID = record.deviceShotID {
                     guard self.seenShotIDs.insert(deviceID).inserted else {
                         self.errorText = "Dubbele R10-slag-ID \(deviceID) binnen dezelfde verbinding genegeerd."
@@ -136,6 +153,13 @@ final class R10Monitor: ObservableObject {
                 }
                 self.shots.insert(record, at: 0)
                 self.shots = Array(self.shots.prefix(500))
+                if let sessionID = record.sessionID,
+                   let index = self.sessions.firstIndex(where: { $0.id == sessionID }) {
+                    self.sessions[index].shotCount += 1
+                    self.sessions[index].lastShotAt = record.capturedAt
+                    do { try self.sessionStore.save(self.sessions) }
+                    catch { self.sessionError = "Slag is ontvangen, maar sessie kon niet worden bijgewerkt: \(error.localizedDescription)" }
+                }
                 do {
                     try self.historyStore.save(self.shots)
                 } catch {
@@ -155,6 +179,35 @@ final class R10Monitor: ObservableObject {
             }
         })
         Task { await connection.start() }
+    }
+
+    func startSession() {
+        guard activeSession == nil else { return }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "nl_NL")
+        formatter.dateFormat = "dd-MM-yyyy HH:mm"
+        let session = GolfSession(name: "Sessie \(formatter.string(from: Date()))")
+        sessions.insert(session, at: 0)
+        activeSession = session
+        do { try sessionStore.save(sessions); sessionError = nil }
+        catch {
+            sessions.removeAll { $0.id == session.id }
+            activeSession = nil
+            sessionError = "Sessie kon niet worden gestart: \(error.localizedDescription)"
+        }
+    }
+
+    func stopSession() {
+        guard let activeSession,
+              let index = sessions.firstIndex(where: { $0.id == activeSession.id }) else { return }
+        sessions[index].endedAt = Date()
+        self.activeSession = nil
+        do { try sessionStore.save(sessions); sessionError = nil }
+        catch {
+            sessions[index].endedAt = nil
+            self.activeSession = sessions[index]
+            sessionError = "Sessie kon niet worden afgesloten: \(error.localizedDescription)"
+        }
     }
 
     private static func label(_ p: R10Phase) -> String {
@@ -229,6 +282,25 @@ struct R10Screen: View {
                     if let model = monitor.deviceInfo?.model { LabeledContent("Model", value: model) }
                     if let fw = monitor.deviceInfo?.firmware { LabeledContent("Firmware", value: fw) }
                     if let err = monitor.errorText { Text(err).foregroundStyle(.red) }
+                }
+                Section("Trainingssessie") {
+                    if let session = monitor.activeSession {
+                        LabeledContent("Actief", value: session.name)
+                        LabeledContent("Slagen in sessie", value: "\(session.shotCount)")
+                        Button("Sessie beëindigen", role: .destructive) { monitor.stopSession() }
+                    } else {
+                        Button("Nieuwe sessie starten", systemImage: "play.fill") { monitor.startSession() }
+                    }
+                    if let error = monitor.sessionError { Text(error).foregroundStyle(.red) }
+                    if !monitor.sessions.isEmpty {
+                        ForEach(monitor.sessions.prefix(8)) { session in
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(session.name).fontWeight(.medium)
+                                Text("\(session.shotCount) slagen · \(session.startedAt, style: .date) · \(session.startedAt, style: .time)")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
                 }
                 Section("Lokaal opgeslagen R10-slagen") {
                     if monitor.shots.isEmpty {
