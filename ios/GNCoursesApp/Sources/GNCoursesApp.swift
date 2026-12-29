@@ -124,7 +124,7 @@ final class R10Monitor: ObservableObject {
     @Published private(set) var putts: [PuttRecord] = []
     @Published private(set) var errorText: String?
     @Published private(set) var storageAvailable = false
-    @Published private(set) var isR10ReleasedForAwesomeGolf = false
+    @Published private(set) var isR10ReleasedForAwesomeGolf = UserDefaults.standard.bool(forKey: "gn.r10.releasedForAwesomeGolf")
     @Published private(set) var sessions: [GolfSession] = []
     @Published private(set) var activeSession: GolfSession?
     @Published private(set) var sessionError: String?
@@ -183,13 +183,16 @@ final class R10Monitor: ObservableObject {
             return
         }
 
-        startR10Transport()
+        if isR10ReleasedForAwesomeGolf {
+            phase = "R10 vrijgegeven voor Awesome Golf"
+        } else {
+            startR10Transport()
+        }
     }
 
     private func startR10Transport() {
         guard storageAvailable, !transportStarted else { return }
         transportStarted = true
-        isR10ReleasedForAwesomeGolf = false
         phase = "Garmin R10 starten…"
 
         tasks.append(Task {
@@ -278,6 +281,7 @@ final class R10Monitor: ObservableObject {
         for task in stoppingTasks { await task.value }
         transportStarted = false
         isR10ReleasedForAwesomeGolf = true
+        UserDefaults.standard.set(true, forKey: "gn.r10.releasedForAwesomeGolf")
         seenShotIDs.removeAll()
         wasReady = false
         battery = nil
@@ -290,6 +294,8 @@ final class R10Monitor: ObservableObject {
             errorText = "Lokale opslag is niet beschikbaar; R10 kan niet starten."
             return
         }
+        isR10ReleasedForAwesomeGolf = false
+        UserDefaults.standard.set(false, forKey: "gn.r10.releasedForAwesomeGolf")
         startR10Transport()
     }
 
