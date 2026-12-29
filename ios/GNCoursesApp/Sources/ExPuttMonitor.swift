@@ -138,6 +138,13 @@ final class ExPuttMonitor: ObservableObject {
             return ExPuttConnectResult(session: session, error: message)
         }.value
 
+        guard !userStopped else {
+            if let pending = result.session {
+                gn_exputt_close(pending)
+                gn_exputt_destroy(pending)
+            }
+            return false
+        }
         guard let connected = result.session else {
             status = "Verbinding mislukt"
             errorText = result.error ?? "ExPutt kon geen TCP-verbinding openen."
@@ -252,6 +259,10 @@ final class ExPuttMonitor: ObservableObject {
                     return String(cString: pointer)
                 }.value
                 isDiscovering = false
+                guard !Task.isCancelled, !userStopped else {
+                    reconnectTask = nil
+                    return
+                }
                 if let data = discovery.data(using: .utf8),
                    let payload = try? JSONDecoder().decode(ExPuttPayload.self, from: data),
                    payload.type == "discovered",
