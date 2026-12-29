@@ -60,6 +60,10 @@ struct ExPuttScreen: View {
                     if let eventType = exputt.lastEventType {
                         LabeledContent("Laatste protocolbericht", value: eventType)
                     }
+                    if let unknown = exputt.lastUnknownEvent, !unknown.isEmpty {
+                        Text("Onbekend bericht: \(unknown)")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                     if let lastEvent = exputt.lastEventAt {
                         LabeledContent("Laatste apparaatbericht", value: lastEvent.formatted(date: .omitted, time: .standard))
                     }
