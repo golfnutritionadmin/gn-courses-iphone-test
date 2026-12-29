@@ -67,4 +67,25 @@ final class ShotHistoryStoreTests: XCTestCase {
         XCTAssertEqual(restored[0].endedAt, session.endedAt)
         XCTAssertFalse(restored[0].isActive)
     }
+
+    func testOlderShotRecordsDecodeWithoutSessionID() throws {
+        let legacyJSON = """
+        {
+          "id": "legacy-shot",
+          "deviceShotID": 7,
+          "capturedAt": 1798531200,
+          "device": "Garmin Approach R10",
+          "shotType": "ballStrike",
+          "clubSpeed": {"value": null, "unit": "m/s", "provenance": "unavailable", "sourceDetail": null},
+          "ballSpeed": {"value": null, "unit": "m/s", "provenance": "unavailable", "sourceDetail": null},
+          "launchAngle": {"value": null, "unit": "deg", "provenance": "unavailable", "sourceDetail": null},
+          "launchDirection": {"value": null, "unit": "deg", "provenance": "unavailable", "sourceDetail": null},
+          "totalSpin": {"value": null, "unit": "rpm", "provenance": "unavailable", "sourceDetail": null},
+          "spinAxis": {"value": null, "unit": "deg", "provenance": "unavailable", "sourceDetail": null}
+        }
+        """
+        let decoded = try JSONDecoder().decode(ShotRecord.self, from: Data(legacyJSON.utf8))
+        XCTAssertEqual(decoded.id, "legacy-shot")
+        XCTAssertNil(decoded.sessionID)
+    }
 }
