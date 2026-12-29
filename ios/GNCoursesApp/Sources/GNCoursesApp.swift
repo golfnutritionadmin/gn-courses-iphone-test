@@ -126,8 +126,11 @@ final class R10Monitor: ObservableObject {
             sessions = try sessionStore.load()
             // An app termination closes an unfinished session rather than silently resuming it.
             let now = Date()
-            for index in sessions.indices where sessions[index].isActive {
-                sessions[index].endedAt = now
+            for index in sessions.indices {
+                if sessions[index].isActive { sessions[index].endedAt = now }
+                let linkedShots = shots.filter { $0.sessionID == sessions[index].id }
+                sessions[index].shotCount = linkedShots.count
+                sessions[index].lastShotAt = linkedShots.map(\\.capturedAt).max()
             }
             if !sessions.isEmpty { try sessionStore.save(sessions) }
         } catch {
@@ -157,6 +160,7 @@ final class R10Monitor: ObservableObject {
                    let index = self.sessions.firstIndex(where: { $0.id == sessionID }) {
                     self.sessions[index].shotCount += 1
                     self.sessions[index].lastShotAt = record.capturedAt
+                    self.activeSession = self.sessions[index]
                     do { try self.sessionStore.save(self.sessions) }
                     catch { self.sessionError = "Slag is ontvangen, maar sessie kon niet worden bijgewerkt: \(error.localizedDescription)" }
                 }
