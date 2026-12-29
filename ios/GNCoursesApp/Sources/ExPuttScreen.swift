@@ -48,6 +48,7 @@ struct ExPuttScreen: View {
                     } label: {
                         Label("Verbind met IP-adres", systemImage: "link")
                     }
+                    .disabled(!monitor.storageAvailable)
                     Button(role: .destructive) {
                         exputt.stop()
                     } label: {
