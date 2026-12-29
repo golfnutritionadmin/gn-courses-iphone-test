@@ -50,7 +50,7 @@ struct SessionHistoryStore {
 struct PuttRecord: Identifiable, Codable {
     let id: String
     var sessionID: String?
-    let capturedAt: Date
+    let receivedAt: Date
     let device: String
     let launchDirection: MetricReading
     let ballSpeed: MetricReading
@@ -64,7 +64,7 @@ struct PuttRecord: Identifiable, Codable {
     init(
         id: String = UUID().uuidString,
         sessionID: String? = nil,
-        capturedAt: Date = Date(),
+        receivedAt: Date = Date(),
         launchDirectionDeg: Double,
         ballSpeedMps: Double,
         putterSpeedMpsUnconfirmed: Double?,
@@ -74,14 +74,14 @@ struct PuttRecord: Identifiable, Codable {
     ) {
         self.id = id
         self.sessionID = sessionID
-        self.capturedAt = capturedAt
+        self.receivedAt = receivedAt
         self.device = "ExPutt RG"
         self.launchDirection = Self.reading(launchDirectionDeg, unit: "deg", detail: "ExPutt RG")
         self.ballSpeed = Self.reading(ballSpeedMps, unit: "m/s", detail: "ExPutt RG")
         self.putterSpeed = Self.reading(
             putterSpeedMpsUnconfirmed,
             unit: "m/s",
-            provenance: .estimated,
+            provenance: .unconfirmed,
             detail: "ExPutt veld 4; betekenis niet bevestigd"
         )
         self.putterPath = Self.reading(putterPathDeg, unit: "deg", detail: "ExPutt RG")
