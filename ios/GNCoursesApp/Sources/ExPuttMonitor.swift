@@ -1,3 +1,4 @@
+#if canImport(GNExPutt)
 import Foundation
 import Combine
 import GNExPutt
@@ -248,3 +249,5 @@ final class ExPuttMonitor: ObservableObject {
         self.session = nil
     }
 }
+
+#endif
