@@ -396,7 +396,7 @@ struct R10Screen: View {
                 Section("Trainingssessie") {
                     if let session = monitor.activeSession {
                         LabeledContent("Actief", value: session.name)
-                        LabeledContent("Slagen in sessie", value: "\(session.shotCount)")
+                        LabeledContent("Registraties in sessie", value: "\(session.shotCount)")
                         Button("Sessie beëindigen", role: .destructive) { monitor.stopSession() }
                     } else {
                         Button("Nieuwe sessie starten", systemImage: "play.fill") { monitor.startSession() }
@@ -406,7 +406,7 @@ struct R10Screen: View {
                         ForEach(monitor.sessions.prefix(8)) { session in
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(session.name).fontWeight(.medium)
-                                Text("\(session.shotCount) slagen · \(session.startedAt, style: .date) · \(session.startedAt, style: .time)")
+                                Text("\(session.shotCount) registraties · \(session.startedAt, style: .date) · \(session.startedAt, style: .time)")
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                         }
