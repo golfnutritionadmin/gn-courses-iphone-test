@@ -133,6 +133,7 @@ final class ExPuttMonitor: ObservableObject {
             errorText = "Wacht tot de ExPutt RG meetklaar is."
             return
         }
+        errorText = nil
         var errorPointer: UnsafeMutablePointer<CChar>?
         let result = gn_exputt_find_mat(session, &errorPointer)
         if let errorPointer {
