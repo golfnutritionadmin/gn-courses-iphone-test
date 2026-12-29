@@ -12,5 +12,5 @@
 9. R10 and ExPutt events are persisted locally in SQLite. A device event and its associated session-counter update are committed atomically.
 10. ExPutt protocol interoperability uses the upstream threeputt crate through a narrow C ABI; the crate is pinned to 0.3.1 and its MIT license is retained. UDP discovery uses socket2 0.6 with address reuse and broadcast enabled; its MIT license is retained.
 11. The ExPutt result's 16 raw values are retained. Only fields confirmed by the upstream device documentation are exposed as measured; field 4 remains unconfirmed and unknown fields remain raw.
-12. Awesome Golf integration is not implemented unless an official external-putting interface is documented and verified. Official compatibility of the R10 does not imply support for injecting ExPutt putts.
+12. Awesome Golf integration is not implemented unless an official external-putting interface is documented and verified. Official compatibility of the R10 does not imply support for injecting ExPutt putts. Awesome Golf documents one active R10 connection at a time; GN Golf Bridge provides an explicit release/resume handoff and does not claim simultaneous R10 BLE access.
 13. A reduced Swift Playgrounds package build may omit the Rust ExPutt module; only the XcodeGen build with the linked Rust library is the combined R10 + ExPutt test target.
