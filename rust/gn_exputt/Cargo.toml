@@ -1,0 +1,15 @@
+[package]
+name = "gn_exputt_ffi"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.94"
+license = "MIT"
+description = "C ABI bridge from GN Golf Bridge to the threeputt ExPutt RG client"
+
+[lib]
+name = "gn_exputt"
+crate-type = ["staticlib"]
+
+[dependencies]
+threeputt = { version = "=0.3.1", default-features = false }
+serde_json = "1"

@@ -11,6 +11,23 @@ targets:
   GNCoursesApp:
     type: application
     platform: iOS
+    preBuildScripts:
+      - name: Build ExPutt Rust core
+        script: |
+          set -euo pipefail
+          if ! command -v cargo >/dev/null 2>&1 || ! command -v rustup >/dev/null 2>&1; then
+            echo "Rust toolchain (cargo and rustup) is required to build the ExPutt interoperability core."
+            exit 1
+          fi
+          RUST_DIR="${SRCROOT}/../../rust/gn_exputt"
+          if [ "${PLATFORM_NAME}" = "iphonesimulator" ]; then
+            rustup target add aarch64-apple-ios-sim x86_64-apple-ios
+            cargo build --manifest-path "${RUST_DIR}/Cargo.toml" --target aarch64-apple-ios-sim --release
+            cargo build --manifest-path "${RUST_DIR}/Cargo.toml" --target x86_64-apple-ios --release
+          else
+            rustup target add aarch64-apple-ios
+            cargo build --manifest-path "${RUST_DIR}/Cargo.toml" --target aarch64-apple-ios --release
+          fi
     sources:
       - path: Sources
     dependencies:
@@ -18,17 +35,23 @@ targets:
         product: R10Kit
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: nl.golfnutrition.gncourses
-        PRODUCT_NAME: GN Courses
-        MARKETING_VERSION: 0.1.3
-        CURRENT_PROJECT_VERSION: 5
-        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "GN Courses gebruikt Bluetooth om verbinding te maken met je Garmin Approach R10 en slagen te ontvangen."
+        PRODUCT_BUNDLE_IDENTIFIER: nl.golfnutrition.gngolfbridge
+        PRODUCT_NAME: GN Golf Bridge
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MARKETING_VERSION: 0.2.0
+        CURRENT_PROJECT_VERSION: 2
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "GN Golf Bridge gebruikt Bluetooth om verbinding te maken met je Garmin Approach R10 en slagen te ontvangen."
+        INFOPLIST_KEY_NSSLocalNetworkUsageDescription: "GN Golf Bridge zoekt op je lokale wifi-netwerk naar de ExPutt RG en ontvangt puttmetingen."
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"
         SUPPORTS_MACCATALYST: NO
         CODE_SIGNING_ALLOWED: NO
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        SWIFT_INCLUDE_PATHS: "$(inherited) $(SRCROOT)/../../rust/gn_exputt/include"
+        OTHER_LDFLAGS: "$(inherited) -lgn_exputt"
+        LIBRARY_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../../rust/gn_exputt/target/aarch64-apple-ios/release $(SRCROOT)/../../rust/gn_exputt/target/aarch64-apple-ios-sim/release $(SRCROOT)/../../rust/gn_exputt/target/x86_64-apple-ios/release"
   GNCoursesAppTests:
     type: bundle.unit-test
     platform: iOS
@@ -38,7 +61,7 @@ targets:
       - target: GNCoursesApp
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: nl.golfnutrition.gncourses.tests
+        PRODUCT_BUNDLE_IDENTIFIER: nl.golfnutrition.gngolfbridge.tests
         GENERATE_INFOPLIST_FILE: YES
 schemes:
   GNCoursesApp:

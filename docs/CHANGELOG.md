@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0 (build 2) — iOS-safe ExPutt local connection
+- Add local SQLite storage for R10 shots, ExPutt putts and practice sessions.
+- Import the previous JSON shot/session files once when the new database is empty; preserve original files.
+- Persist each incoming shot/putt and its updated session count in one SQLite transaction.
+- Add ExPutt RG Rust FFI core using the exact `threeputt 0.3.1` dependency, with manual local IP, TCP/ZMTP 2.0 on port 8889, keepalive and putt events.
+- Do not use UDP broadcast discovery on iOS because receiving broadcast requires Apple's multicast entitlement; the app does not assume entitlement approval.
+- Add a separate ExPutt screen with manual IP entry, handedness, readiness-gated mat re-detection, connection status and protocol diagnostics.
+- Retain all 16 raw ExPutt values; mark unconfirmed/unknown measurements explicitly.
+- Record ExPutt event receipt time locally; do not imply that the device provides an impact timestamp.
+- Add explicit R10 release/resume handoff for Awesome Golf's single-active-R10-connection limit.
+- Add Rust FFI tests and iOS Simulator XCTest coverage; CI execution and physical-device validation are pending.
+- Build a device + simulator ExPutt XCFramework and package the full app for Swift Playgrounds on iPad without a Mac; CI artifact validation is pending.
+- Add a no-Terminal iPad hardware test guide.
+
 ## 0.1.3 (build 5) — Test-isolatie
 - Maak de shot-history store configureerbaar met een opslagmap, zonder de standaard app-opslaglocatie te wijzigen.
 - Isoleer shot- en sessieopslagtests in unieke tijdelijke mappen; tests raken daardoor geen echte appgegevens.

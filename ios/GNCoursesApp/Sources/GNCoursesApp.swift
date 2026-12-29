@@ -1,5 +1,6 @@
 import SwiftUI
 import R10Kit
+import AudioToolbox
 
 #if !SWIFT_PACKAGE
 extension Bundle {
@@ -10,11 +11,22 @@ extension Bundle {
 @main
 struct GNCoursesApp: App {
     @StateObject private var monitor = R10Monitor()
+    #if canImport(GNExPutt)
+    @StateObject private var exputt = ExPuttMonitor()
+    #endif
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(monitor)
+                #if canImport(GNExPutt)
+                .environmentObject(exputt)
+                .task {
+                    monitor.start()
+                    exputt.onPutt = { [weak monitor] putt in monitor?.recordPutt(putt) }
+                }
+                #else
                 .task { monitor.start() }
+                #endif
                 .preferredColorScheme(.dark)
         }
     }
@@ -24,6 +36,7 @@ enum MeasurementProvenance: String, Codable {
     case measured
     case derived
     case estimated
+    case unconfirmed
     case unavailable
 }
 
@@ -108,7 +121,10 @@ final class R10Monitor: ObservableObject {
     @Published private(set) var battery: Int?
     @Published private(set) var deviceInfo: R10DeviceInfo?
     @Published private(set) var shots: [ShotRecord] = []
+    @Published private(set) var putts: [PuttRecord] = []
     @Published private(set) var errorText: String?
+    @Published private(set) var storageAvailable = false
+    @Published private(set) var isR10ReleasedForAwesomeGolf = UserDefaults.standard.bool(forKey: "gn.r10.releasedForAwesomeGolf")
     @Published private(set) var sessions: [GolfSession] = []
     @Published private(set) var activeSession: GolfSession?
     @Published private(set) var sessionError: String?
@@ -116,46 +132,87 @@ final class R10Monitor: ObservableObject {
     private lazy var device = R10Device(connection: connection)
     private let historyStore = ShotHistoryStore()
     private let sessionStore = SessionHistoryStore()
+    private var database: LocalGolfDatabase?
     private var tasks: [Task<Void, Never>] = []
     private var started = false
+    private var transportStarted = false
     private var seenShotIDs = Set<UInt32>()
+    private var wasReady = false
 
     func start() {
         guard !started else { return }
         started = true
         do {
-            shots = try historyStore.load()
-        } catch {
-            errorText = "Lokale slaggeschiedenis kon niet worden gelezen: \(error.localizedDescription)"
-        }
-        do {
-            sessions = try sessionStore.load()
+            let store = try LocalGolfDatabase()
+            database = store
+
+            // One-time, non-destructive import from the earlier JSON prototype.
+            // Do not touch legacy files once the corresponding SQLite table has data.
+            if try store.loadShots().isEmpty {
+                let legacyShots = try historyStore.load()
+                if !legacyShots.isEmpty { try store.saveShots(legacyShots) }
+            }
+            if try store.loadSessions().isEmpty {
+                let legacySessions = try sessionStore.load()
+                if !legacySessions.isEmpty { try store.saveSessions(legacySessions) }
+            }
+
+            shots = try store.loadShots()
+            putts = try store.loadPutts()
+            sessions = try store.loadSessions()
+
             // An app termination closes an unfinished session rather than silently resuming it.
             let now = Date()
             for index in sessions.indices {
                 if sessions[index].isActive { sessions[index].endedAt = now }
                 let linkedShots = shots.filter { $0.sessionID == sessions[index].id }
-                // Shot history is capped at 500, so reconcile upward without erasing older session totals.
-                sessions[index].shotCount = max(sessions[index].shotCount, linkedShots.count)
-                if let latestLinkedShot = linkedShots.map(\.capturedAt).max() {
-                    sessions[index].lastShotAt = max(sessions[index].lastShotAt ?? .distantPast, latestLinkedShot)
+                let linkedPutts = putts.filter { $0.sessionID == sessions[index].id }
+                // Both histories are capped; never reduce saved lifetime totals.
+                sessions[index].shotCount = max(sessions[index].shotCount, linkedShots.count + linkedPutts.count)
+                let latestActivity = (linkedShots.map(\.capturedAt) + linkedPutts.map(\.receivedAt)).max()
+                if let latestActivity {
+                    sessions[index].lastShotAt = max(sessions[index].lastShotAt ?? .distantPast, latestActivity)
                 }
             }
-            if !sessions.isEmpty { try sessionStore.save(sessions) }
+            try store.saveSessions(sessions)
+            storageAvailable = true
         } catch {
-            sessionError = "Sessies konden niet worden hersteld: \(error.localizedDescription)"
+            storageAvailable = false
+            errorText = "Lokale SQLite-opslag kon niet worden geopend of hersteld: \(error.localizedDescription)"
+            phase = "Lokale opslag niet beschikbaar"
+            return
         }
+
+        if isR10ReleasedForAwesomeGolf {
+            phase = "R10 vrijgegeven voor Awesome Golf"
+        } else {
+            startR10Transport()
+        }
+    }
+
+    private func startR10Transport() {
+        guard storageAvailable, !transportStarted else { return }
+        transportStarted = true
+        phase = "Garmin R10 starten…"
 
         tasks.append(Task {
             await device.start()
             for await next in connection.phases {
+                if Task.isCancelled { break }
                 await device.notifyPhaseChange(next)
-                if next == .ready { self.seenShotIDs.removeAll() }
+                if next == .ready {
+                    self.seenShotIDs.removeAll()
+                    if !self.wasReady { AudioServicesPlaySystemSound(1007) }
+                    self.wasReady = true
+                } else {
+                    self.wasReady = false
+                }
                 self.phase = Self.label(next)
             }
         })
         tasks.append(Task {
             for await event in device.shotEvents {
+                if Task.isCancelled { break }
                 let record = ShotRecord.make(from: event, sessionID: self.activeSession?.id)
                 if let deviceID = record.deviceShotID {
                     guard self.seenShotIDs.insert(deviceID).inserted else {
@@ -163,38 +220,109 @@ final class R10Monitor: ObservableObject {
                         continue
                     }
                 }
-                self.shots.insert(record, at: 0)
-                self.shots = Array(self.shots.prefix(500))
-                var shotWasPersisted = false
+                var updatedSession: GolfSession?
+                var updatedSessions = self.sessions
+                if let sessionID = record.sessionID,
+                   let index = updatedSessions.firstIndex(where: { $0.id == sessionID }) {
+                    updatedSessions[index].shotCount += 1
+                    updatedSessions[index].lastShotAt = record.capturedAt
+                    updatedSession = updatedSessions[index]
+                }
                 do {
-                    try self.historyStore.save(self.shots)
-                    shotWasPersisted = true
+                    guard let database = self.database else {
+                        throw LocalGolfDatabaseError.open("Database is niet beschikbaar")
+                    }
+                    try database.recordShot(record, updatedSession: updatedSession)
+                    self.shots.insert(record, at: 0)
+                    self.shots = Array(self.shots.prefix(500))
+                    if let updatedSession {
+                        self.sessions = updatedSessions
+                        self.activeSession = updatedSession
+                    }
+                    self.errorText = nil
                 } catch {
                     self.errorText = "Slag ontvangen, maar lokaal opslaan mislukte: \(error.localizedDescription)"
                 }
-                if shotWasPersisted,
-                   let sessionID = record.sessionID,
-                   let index = self.sessions.firstIndex(where: { $0.id == sessionID }) {
-                    self.sessions[index].shotCount += 1
-                    self.sessions[index].lastShotAt = record.capturedAt
-                    self.activeSession = self.sessions[index]
-                    do { try self.sessionStore.save(self.sessions) }
-                    catch { self.sessionError = "Slag is opgeslagen, maar sessie kon niet worden bijgewerkt: \(error.localizedDescription)" }
-                }
             }
         })
         tasks.append(Task {
-            for await value in connection.batteryUpdates { self.battery = value }
+            for await value in connection.batteryUpdates {
+                if Task.isCancelled { break }
+                self.battery = value
+            }
         })
         tasks.append(Task {
-            for await info in connection.deviceInfoUpdates { self.deviceInfo = info }
+            for await info in connection.deviceInfoUpdates {
+                if Task.isCancelled { break }
+                self.deviceInfo = info
+            }
         })
         tasks.append(Task {
             for await issue in device.errors {
+                if Task.isCancelled { break }
                 self.errorText = "R10-melding: \(String(describing: issue.code ?? .unknown))"
             }
         })
-        Task { await connection.start() }
+        tasks.append(Task { await connection.start() })
+    }
+
+    func releaseR10ForAwesomeGolf() async {
+        guard storageAvailable else {
+            errorText = "Lokale opslag is niet beschikbaar; R10 kan niet veilig worden vrijgegeven."
+            return
+        }
+        let stoppingTasks = tasks
+        for task in stoppingTasks { task.cancel() }
+        tasks.removeAll()
+        if transportStarted {
+            await device.stop()
+            await connection.shutdown()
+        }
+        for task in stoppingTasks { await task.value }
+        transportStarted = false
+        isR10ReleasedForAwesomeGolf = true
+        UserDefaults.standard.set(true, forKey: "gn.r10.releasedForAwesomeGolf")
+        seenShotIDs.removeAll()
+        wasReady = false
+        battery = nil
+        deviceInfo = nil
+        phase = "R10 vrijgegeven voor Awesome Golf"
+    }
+
+    func resumeR10InBridge() {
+        guard storageAvailable else {
+            errorText = "Lokale opslag is niet beschikbaar; R10 kan niet starten."
+            return
+        }
+        isR10ReleasedForAwesomeGolf = false
+        UserDefaults.standard.set(false, forKey: "gn.r10.releasedForAwesomeGolf")
+        startR10Transport()
+    }
+
+    func recordPutt(_ putt: PuttRecord) {
+        var record = putt
+        var updatedSessions = sessions
+        var updatedSession: GolfSession?
+        if let activeSession,
+           let index = updatedSessions.firstIndex(where: { $0.id == activeSession.id }) {
+            record.sessionID = activeSession.id
+            updatedSessions[index].shotCount += 1
+            updatedSessions[index].lastShotAt = record.receivedAt
+            updatedSession = updatedSessions[index]
+        }
+        do {
+            guard let database else { throw LocalGolfDatabaseError.open("Database is niet beschikbaar") }
+            try database.recordPutt(record, updatedSession: updatedSession)
+            putts.insert(record, at: 0)
+            putts = Array(putts.prefix(500))
+            if let updatedSession {
+                sessions = updatedSessions
+                self.activeSession = updatedSession
+            }
+            sessionError = nil
+        } catch {
+            sessionError = "Putt ontvangen, maar lokaal opslaan mislukte: \(error.localizedDescription)"
+        }
     }
 
     func startSession() {
@@ -205,8 +333,11 @@ final class R10Monitor: ObservableObject {
         let session = GolfSession(name: "Sessie \(formatter.string(from: Date()))")
         sessions.insert(session, at: 0)
         activeSession = session
-        do { try sessionStore.save(sessions); sessionError = nil }
-        catch {
+        do {
+            guard let database else { throw LocalGolfDatabaseError.open("Database is niet beschikbaar") }
+            try database.saveSessions(sessions)
+            sessionError = nil
+        } catch {
             sessions.removeAll { $0.id == session.id }
             activeSession = nil
             sessionError = "Sessie kon niet worden gestart: \(error.localizedDescription)"
@@ -218,8 +349,11 @@ final class R10Monitor: ObservableObject {
               let index = sessions.firstIndex(where: { $0.id == activeSession.id }) else { return }
         sessions[index].endedAt = Date()
         self.activeSession = nil
-        do { try sessionStore.save(sessions); sessionError = nil }
-        catch {
+        do {
+            guard let database else { throw LocalGolfDatabaseError.open("Database is niet beschikbaar") }
+            try database.saveSessions(sessions)
+            sessionError = nil
+        } catch {
             sessions[index].endedAt = nil
             self.activeSession = sessions[index]
             sessionError = "Sessie kon niet worden afgesloten: \(error.localizedDescription)"
@@ -246,6 +380,9 @@ struct RootView: View {
         TabView {
             HomeView().tabItem { Label("Home", systemImage: "house.fill") }
             R10Screen().tabItem { Label("Garmin R10", systemImage: "dot.radiowaves.left.and.right") }
+            #if canImport(GNExPutt)
+            ExPuttScreen().tabItem { Label("ExPutt RG", systemImage: "wifi") }
+            #endif
         }
         .tint(Color(red: 0.72, green: 0.86, blue: 0.52))
     }
@@ -257,13 +394,16 @@ struct BrandHeader: View {
             Image("golf-nutrition-logo", bundle: .module)
                 .resizable().scaledToFit().frame(maxWidth: 180, maxHeight: 52)
             Spacer()
-            Text("GN COURSES").font(.caption.bold()).tracking(2).foregroundStyle(.secondary)
+            Text("GN GOLF BRIDGE").font(.caption.bold()).tracking(2).foregroundStyle(.secondary)
         }
     }
 }
 
 struct HomeView: View {
     @EnvironmentObject private var monitor: R10Monitor
+    #if canImport(GNExPutt)
+    @EnvironmentObject private var exputt: ExPuttMonitor
+    #endif
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 22) {
@@ -281,7 +421,21 @@ struct HomeView: View {
                     Label("Garmin R10 openen", systemImage: "arrow.right")
                         .frame(maxWidth: .infinity).padding()
                 }.buttonStyle(.borderedProminent)
+                #if canImport(GNExPutt)
+                Label("ExPutt RG: \(exputt.status)", systemImage: "wifi")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                #endif
                 Spacer()
+                HStack {
+                    if monitor.phase == "Verbonden – meetklaar" {
+                        Text("READY")
+                            .font(.caption.bold()).tracking(1)
+                            .padding(.horizontal, 10).padding(.vertical, 6)
+                            .background(.green.opacity(0.18), in: Capsule())
+                            .foregroundStyle(.green)
+                    }
+                    Spacer()
+                }
             }.padding().navigationBarHidden(true)
         }
     }
@@ -299,10 +453,27 @@ struct R10Screen: View {
                     if let fw = monitor.deviceInfo?.firmware { LabeledContent("Firmware", value: fw) }
                     if let err = monitor.errorText { Text(err).foregroundStyle(.red) }
                 }
+                Section("Gebruik met Awesome Golf") {
+                    Text("De Garmin R10 kan maar met één apparaat tegelijk actief verbonden zijn. Awesome Golf ondersteunt de R10 rechtstreeks, maar GN Golf Bridge kan de R10 niet tegelijk uitlezen.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    if monitor.isR10ReleasedForAwesomeGolf {
+                        Label("R10 vrijgegeven voor Awesome Golf", systemImage: "checkmark.circle")
+                            .foregroundStyle(.green)
+                        Text("GN Golf Bridge ontvangt in deze modus geen R10-slagen. De ExPutt-verbinding is niet gegarandeerd actief wanneer deze app op de achtergrond staat.")
+                            .font(.caption).foregroundStyle(.secondary)
+                        Button("R10 terug naar GN Golf Bridge") {
+                            Task { await monitor.resumeR10InBridge() }
+                        }
+                    } else {
+                        Button("R10 vrijgeven voor Awesome Golf") {
+                            Task { await monitor.releaseR10ForAwesomeGolf() }
+                        }
+                    }
+                }
                 Section("Trainingssessie") {
                     if let session = monitor.activeSession {
                         LabeledContent("Actief", value: session.name)
-                        LabeledContent("Slagen in sessie", value: "\(session.shotCount)")
+                        LabeledContent("Registraties in sessie", value: "\(session.shotCount)")
                         Button("Sessie beëindigen", role: .destructive) { monitor.stopSession() }
                     } else {
                         Button("Nieuwe sessie starten", systemImage: "play.fill") { monitor.startSession() }
@@ -312,7 +483,7 @@ struct R10Screen: View {
                         ForEach(monitor.sessions.prefix(8)) { session in
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(session.name).fontWeight(.medium)
-                                Text("\(session.shotCount) slagen · \(session.startedAt, style: .date) · \(session.startedAt, style: .time)")
+                                Text("\(session.shotCount) registraties · \(session.startedAt, style: .date) · \(session.startedAt, style: .time)")
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                         }
