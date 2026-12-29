@@ -76,7 +76,7 @@ struct ExPuttScreen: View {
                         ForEach(monitor.putts.prefix(30)) { putt in
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack {
-                                    Text(putt.capturedAt, style: .date)
+                                    Text(putt.receivedAt, style: .date)
                                     Spacer()
                                     Text(putt.capturedAt, style: .time)
                                         .foregroundStyle(.secondary)
