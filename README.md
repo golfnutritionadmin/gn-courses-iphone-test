@@ -15,7 +15,7 @@ GN Golf Bridge is a local-first native iPhone/iPad app for collecting golf swing
 ## Important measurement limits
 
 - ExPutt confirms ball speed and launch direction; putter path and face angle are available when tracked.
-- ExPutt field 4 is retained as raw data and marked estimated/unconfirmed, not presented as a verified putter-speed metric.
+- ExPutt field 4 is retained as raw data and marked unconfirmed, not presented as a verified putter-speed metric.
 - ExPutt does not measure vertical launch or spin. These remain unavailable.
 - The other ten ExPutt result fields are preserved as raw values and are not given invented meanings.
 - No synthetic live shots or fake hardware values are generated.
