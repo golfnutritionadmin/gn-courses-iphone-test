@@ -61,3 +61,18 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## threeputt (ExPutt RG)
+
+- Crate: https://crates.io/crates/threeputt
+- Source: https://github.com/divotmaker/3putt
+- Exact dependency version: `0.3.1`
+- License option selected: MIT (the crate is dual-licensed MIT OR Apache-2.0).
+- Use: consumed as a Rust dependency and called through the GNExPutt C ABI; upstream source is not copied into this repository.
+- The upstream crate documents ExPutt RG discovery, ZMTP 2.0 framing, session flow and putt values. Its status is beta and hardware validation was against a single device/firmware version; validate with the user's own ExPutt RG before release.
+
+## tenover and FlightHook
+
+- tenover: https://github.com/divotmaker/10over — reviewed as a Garmin R10 protocol reference; not linked into the iOS app.
+- FlightHook: https://github.com/divotmaker/flighthook — reviewed for device-adapter and routing architecture; no FlightHook source is copied or linked.
+- The current iOS R10 adapter remains R10Kit; the current ExPutt adapter uses threeputt.
