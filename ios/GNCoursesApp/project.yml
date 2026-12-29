@@ -22,11 +22,17 @@ targets:
           RUST_DIR="${SRCROOT}/../../rust/gn_exputt"
           if [ "${PLATFORM_NAME}" = "iphonesimulator" ]; then
             rustup target add aarch64-apple-ios-sim x86_64-apple-ios
-            cargo build --manifest-path "${RUST_DIR}/Cargo.toml" --target aarch64-apple-ios-sim --release
-            cargo build --manifest-path "${RUST_DIR}/Cargo.toml" --target x86_64-apple-ios --release
+            if [ ! -f "${RUST_DIR}/target/aarch64-apple-ios-sim/release/libgn_exputt.a" ]; then
+              cargo build --manifest-path "${RUST_DIR}/Cargo.toml" --target aarch64-apple-ios-sim --release
+            fi
+            if [ ! -f "${RUST_DIR}/target/x86_64-apple-ios/release/libgn_exputt.a" ]; then
+              cargo build --manifest-path "${RUST_DIR}/Cargo.toml" --target x86_64-apple-ios --release
+            fi
           else
             rustup target add aarch64-apple-ios
-            cargo build --manifest-path "${RUST_DIR}/Cargo.toml" --target aarch64-apple-ios --release
+            if [ ! -f "${RUST_DIR}/target/aarch64-apple-ios/release/libgn_exputt.a" ]; then
+              cargo build --manifest-path "${RUST_DIR}/Cargo.toml" --target aarch64-apple-ios --release
+            fi
           fi
     sources:
       - path: Sources
@@ -51,7 +57,8 @@ targets:
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         SWIFT_INCLUDE_PATHS: "$(inherited) $(SRCROOT)/../../rust/gn_exputt/include"
         OTHER_LDFLAGS: "$(inherited) -lgn_exputt"
-        LIBRARY_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../../rust/gn_exputt/target/aarch64-apple-ios/release $(SRCROOT)/../../rust/gn_exputt/target/aarch64-apple-ios-sim/release $(SRCROOT)/../../rust/gn_exputt/target/x86_64-apple-ios/release"
+        LIBRARY_SEARCH_PATHS[sdk=iphoneos*]: "$(inherited) $(SRCROOT)/../../rust/gn_exputt/target/aarch64-apple-ios/release"
+        LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]: "$(inherited) $(SRCROOT)/../../rust/gn_exputt/target/aarch64-apple-ios-sim/release $(SRCROOT)/../../rust/gn_exputt/target/x86_64-apple-ios/release"
   GNCoursesAppTests:
     type: bundle.unit-test
     platform: iOS
