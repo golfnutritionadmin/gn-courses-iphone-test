@@ -21,8 +21,8 @@ private struct ExPuttConnectResult: @unchecked Sendable {
     let error: String?
 }
 
-/// Owns the ExPutt local-network connection. Discovery and protocol framing are
-/// handled by the pinned threeputt Rust library through a small C ABI.
+/// Owns the ExPutt local-network TCP connection. Protocol framing is handled by
+/// the pinned threeputt Rust library through a small C ABI.
 @MainActor
 final class ExPuttMonitor: ObservableObject {
     @Published private(set) var status = "Niet verbonden"
