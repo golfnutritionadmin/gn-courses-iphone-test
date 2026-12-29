@@ -122,10 +122,11 @@ final class R10Monitor: ObservableObject {
         tasks.append(Task {
             for await event in device.shotEvents {
                 let record = ShotRecord.make(from: event)
-                if let deviceID = record.deviceShotID,
-                   self.shots.contains(where: { $0.deviceShotID == deviceID && $0.device == record.device }) {
-                    self.errorText = "Dubbele R10-slag-ID \(deviceID) genegeerd."
-                    continue
+                if let deviceID = record.deviceShotID {
+                    guard self.seenShotIDs.insert(deviceID).inserted else {
+                        self.errorText = "Dubbele R10-slag-ID \(deviceID) binnen dezelfde verbinding genegeerd."
+                        continue
+                    }
                 }
                 self.shots.insert(record, at: 0)
                 self.shots = Array(self.shots.prefix(500))
