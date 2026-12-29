@@ -33,6 +33,7 @@ final class ExPuttMonitor: ObservableObject {
     @Published private(set) var lastEventAt: Date?
     @Published private(set) var lastEventType: String?
     @Published private(set) var isDiscovering = false
+    @Published private(set) var isConnected = false
     @Published private(set) var isLeftHanded = UserDefaults.standard.bool(forKey: "gn.exputt.leftHanded")
 
     var onPutt: ((PuttRecord) -> Void)?
@@ -134,6 +135,7 @@ final class ExPuttMonitor: ObservableObject {
         closeSession()
         status = "Niet verbonden"
         isDiscovering = false
+        isConnected = false
     }
 
     private func connect(to address: String) async -> Bool {
@@ -164,6 +166,7 @@ final class ExPuttMonitor: ObservableObject {
 
         closeSession()
         session = connected
+        isConnected = true
         ipAddress = address
         UserDefaults.standard.set(address, forKey: "gn.exputt.ip")
         reconnectAttempts = 0
@@ -172,6 +175,23 @@ final class ExPuttMonitor: ObservableObject {
         status = "Verbonden — protocol initialiseren…"
         startPolling()
         return true
+    }
+
+    func findMat() {
+        guard let session else {
+            errorText = "Verbind eerst met de ExPutt RG."
+            return
+        }
+        var errorPointer: UnsafeMutablePointer<CChar>?
+        let result = gn_exputt_find_mat(session, &errorPointer)
+        if let errorPointer {
+            errorText = String(cString: errorPointer)
+            gn_exputt_free_string(errorPointer)
+        }
+        if result == 1 {
+            status = "Mat opnieuw zoeken…"
+            errorText = nil
+        }
     }
 
     private func startPolling() {
@@ -298,6 +318,7 @@ final class ExPuttMonitor: ObservableObject {
         gn_exputt_close(session)
         gn_exputt_destroy(session)
         self.session = nil
+        isConnected = false
     }
 }
 
