@@ -325,6 +325,7 @@ final class ExPuttMonitor: ObservableObject {
         gn_exputt_destroy(session)
         self.session = nil
         isConnected = false
+        isReady = false
     }
 }
 
