@@ -3,6 +3,8 @@
 The current Render website is a visual prototype, not the hardware runtime. The native iOS proof of concept is being developed on branch `foundation/r10-native-poc`.
 
 ## Current scope
+- Create and close local golf practice sessions; associate new R10 shots with the active session.
+- Reconcile session shot counts from saved shots after app restart.
 - Native iOS shell with R10Kit BLE adapter.
 - R10 connection state, shot events, device info and battery stream.
 - Local JSON shot history with metric provenance.
@@ -11,7 +13,7 @@ The current Render website is a visual prototype, not the hardware runtime. The 
 
 ## Validation status
 - GitHub Actions successfully built the iOS Simulator app in run #3.
-- Version 0.1.2 adds a shot-history XCTest; the updated CI test run is pending.
+- Version 0.1.2/0.1.3 adds XCTest coverage for shot history, metric validation and session persistence; the corrected CI test run is pending.
 - No physical iPhone/iPad + Garmin Approach R10 test has been performed.
 - Bluetooth behavior cannot be validated by the Simulator build.
 
