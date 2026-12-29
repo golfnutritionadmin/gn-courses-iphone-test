@@ -95,7 +95,7 @@ jobs:
       - name: Assemble Swift Playgrounds test package
         run: |
           set -euo pipefail
-          PACKAGE_DIR="$RUNNER_TEMP/GN-Golf-Bridge-Playgrounds"
+          PACKAGE_DIR="$RUNNER_TEMP/GN-Golf-Bridge-0.2.0-build3.swiftpm"
           mkdir -p "$PACKAGE_DIR"
           cp ios/GNCoursesApp/Package.swift "$PACKAGE_DIR/Package.swift"
           cp -R ios/GNCoursesApp/Sources "$PACKAGE_DIR/Sources"
@@ -104,7 +104,7 @@ jobs:
           cp docs/testing/ACCEPTANCE-PLAN.md "$PACKAGE_DIR/ACCEPTANCE-PLAN.md"
           cp docs/testing/IPAD-PLAYGROUNDS-INSTALL.md "$PACKAGE_DIR/OPEN-ON-IPAD.md"
           cd "$RUNNER_TEMP"
-          zip -qr GN-Golf-Bridge-0.2.0-build3-Playgrounds.zip GN-Golf-Bridge-Playgrounds
+          zip -qr GN-Golf-Bridge-0.2.0-build3-Playgrounds.zip GN-Golf-Bridge-0.2.0-build3.swiftpm
           cp "$RUNNER_TEMP/GN-Golf-Bridge-0.2.0-build3-Playgrounds.zip" "$GITHUB_WORKSPACE/"
       - name: Upload iPad Swift Playgrounds package
         uses: actions/upload-artifact@v4
