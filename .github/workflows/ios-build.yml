@@ -5,6 +5,7 @@ on:
     branches: [main, foundation/r10-native-poc]
     paths:
       - "ios/GNCoursesApp/**"
+      - "rust/gn_exputt/**"
       - ".github/workflows/ios-build.yml"
   push:
     branches: [main, "foundation/**", "bridge/**"]
