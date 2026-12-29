@@ -5,6 +5,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::ptr;
 use std::time::{Duration, Instant};
 
+use socket2::{Domain, Protocol, Socket, Type};
 use threeputt::{Beacon, Client, Event, Hand, DEVICE_PORT, DISCOVERY_PORT};
 
 pub struct GnExPuttSession {
@@ -22,8 +23,19 @@ fn error_json(message: impl ToString) -> String {
 }
 
 fn discover_inner(timeout_ms: u32) -> Result<String, String> {
-    let socket = UdpSocket::bind(("0.0.0.0", DISCOVERY_PORT))
+    let socket = Socket::new(Domain::IPV4, Type::DGRAM, Some(Protocol::UDP))
+        .map_err(|error| format!("UDP discovery socket failed: {error}"))?;
+    socket
+        .set_reuse_address(true)
+        .map_err(|error| format!("UDP discovery reuse-address setup failed: {error}"))?;
+    socket
+        .set_broadcast(true)
+        .map_err(|error| format!("UDP discovery broadcast setup failed: {error}"))?;
+    let bind_address = SocketAddr::from(([0, 0, 0, 0], DISCOVERY_PORT));
+    socket
+        .bind(&bind_address.into())
         .map_err(|error| format!("UDP discovery bind failed: {error}"))?;
+    let socket: UdpSocket = socket.into();
     socket
         .set_read_timeout(Some(Duration::from_millis(100)))
         .map_err(|error| format!("UDP discovery timeout setup failed: {error}"))?;
