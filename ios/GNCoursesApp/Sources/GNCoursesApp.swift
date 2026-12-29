@@ -10,16 +10,22 @@ extension Bundle {
 @main
 struct GNCoursesApp: App {
     @StateObject private var monitor = R10Monitor()
+    #if canImport(GNExPutt)
     @StateObject private var exputt = ExPuttMonitor()
+    #endif
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(monitor)
+                #if canImport(GNExPutt)
                 .environmentObject(exputt)
                 .task {
                     monitor.start()
                     exputt.onPutt = { [weak monitor] putt in monitor?.recordPutt(putt) }
                 }
+                #else
+                .task { monitor.start() }
+                #endif
                 .preferredColorScheme(.dark)
         }
     }
@@ -303,7 +309,9 @@ struct RootView: View {
         TabView {
             HomeView().tabItem { Label("Home", systemImage: "house.fill") }
             R10Screen().tabItem { Label("Garmin R10", systemImage: "dot.radiowaves.left.and.right") }
+            #if canImport(GNExPutt)
             ExPuttScreen().tabItem { Label("ExPutt RG", systemImage: "wifi") }
+            #endif
         }
         .tint(Color(red: 0.72, green: 0.86, blue: 0.52))
     }
