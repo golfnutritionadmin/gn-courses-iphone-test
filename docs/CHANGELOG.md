@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 (build 1) — GN Golf Bridge first integration slice
+- Add local SQLite storage for R10 shots, ExPutt putts and sessions.
+- Import the previous JSON shot/session files once when the new database is empty; preserve original files.
+- Persist each incoming shot/putt and its updated session count in one SQLite transaction.
+- Add ExPutt RG Rust FFI core using the exact threeputt 0.3.1 dependency, with UDP beacon discovery, TCP session, ZMTP framing, keepalive and measured putt events.
+- Add separate ExPutt connection screen, local IP setting, handedness setting, connection status, firmware and last-event diagnostics.
+- Preserve all 16 raw ExPutt values; mark unconfirmed/unknown measurements explicitly.
+- Run R10 and ExPutt as independent adapters; no Awesome Golf external-putting integration is claimed.
+- Add Rust protocol tests and iOS Simulator XCTest coverage; CI and physical-device validation are pending.
+
+
 ## 0.1.3 (build 5) — Test-isolatie
 - Maak de shot-history store configureerbaar met een opslagmap, zonder de standaard app-opslaglocatie te wijzigen.
 - Isoleer shot- en sessieopslagtests in unieke tijdelijke mappen; tests raken daardoor geen echte appgegevens.
