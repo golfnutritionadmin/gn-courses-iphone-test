@@ -81,16 +81,22 @@ struct ShotRecord: Identifiable, Codable {
 
 struct ShotHistoryStore {
     private let fileName = "GNShotHistory-v1.json"
-    private var fileURL: URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent(fileName)
+    private let directoryURL: URL
+
+    init(directoryURL: URL? = nil) {
+        self.directoryURL = directoryURL ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     }
+
+    private var fileURL: URL { directoryURL.appendingPathComponent(fileName) }
+
     func load() throws -> [ShotRecord] {
         guard FileManager.default.fileExists(atPath: fileURL.path) else { return [] }
         let data = try Data(contentsOf: fileURL)
         return try JSONDecoder().decode([ShotRecord].self, from: data)
     }
+
     func save(_ shots: [ShotRecord]) throws {
+        try FileManager.default.createDirectory(at: directoryURL, withIntermediateDirectories: true)
         let data = try JSONEncoder().encode(shots)
         try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUnlessOpen])
     }
