@@ -100,4 +100,39 @@ final class ShotHistoryStoreTests: XCTestCase {
         XCTAssertEqual(decoded.id, "legacy-shot")
         XCTAssertNil(decoded.sessionID)
     }
+    func testSessionAnalysisUsesOnlyLinkedShotsAndCalculatesSummaries() {
+        let start = Date(timeIntervalSince1970: 1_798_531_200)
+        let session = GolfSession(id: "analysis-session", name: "Analyse", startedAt: start)
+        let first = makeShot(id: "first", sessionID: session.id, time: start, clubSpeed: 38, ballSpeed: 55)
+        let second = makeShot(id: "second", sessionID: session.id, time: start.addingTimeInterval(30), clubSpeed: 42, ballSpeed: 59)
+        let unrelated = makeShot(id: "other", sessionID: "different-session", time: start.addingTimeInterval(10), clubSpeed: 99, ballSpeed: 99)
+        let unassigned = makeShot(id: "unassigned", sessionID: nil, time: start.addingTimeInterval(20), clubSpeed: 88, ballSpeed: 88)
+
+        let result = SessionAnalysis(session: session, allShots: [second, unrelated, unassigned, first])
+
+        XCTAssertEqual(result.shots.map(\.id), ["first", "second"])
+        XCTAssertEqual(result.clubSpeed.sampleCount, 2)
+        XCTAssertEqual(result.clubSpeed.average, 40)
+        XCTAssertEqual(result.clubSpeed.minimum, 38)
+        XCTAssertEqual(result.clubSpeed.maximum, 42)
+        XCTAssertEqual(result.ballSpeed.average, 57)
+    }
+
+    private func makeShot(id: String, sessionID: String?, time: Date, clubSpeed: Double, ballSpeed: Double) -> ShotRecord {
+        ShotRecord(
+            id: id,
+            sessionID: sessionID,
+            deviceShotID: nil,
+            capturedAt: time,
+            device: "Garmin Approach R10",
+            shotType: "ballStrike",
+            clubSpeed: MetricReading(value: clubSpeed, unit: "m/s", provenance: .measured, sourceDetail: "test"),
+            ballSpeed: MetricReading(value: ballSpeed, unit: "m/s", provenance: .measured, sourceDetail: "test"),
+            launchAngle: .unavailable("deg"),
+            launchDirection: .unavailable("deg"),
+            totalSpin: .unavailable("rpm"),
+            spinAxis: .unavailable("deg")
+        )
+    }
+
 }
