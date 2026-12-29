@@ -49,6 +49,11 @@ jobs:
             -library "$RUNNER_TEMP/libgn_exputt_sim.a" \
             -headers rust/gn_exputt/include \
             -output ios/GNCoursesApp/GNExPutt.xcframework
+          for headers in ios/GNCoursesApp/GNExPutt.xcframework/*/Headers; do
+            if [ -d "$headers" ]; then
+              cp rust/gn_exputt/include/module.modulemap "$headers/module.modulemap"
+            fi
+          done
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate Xcode project
