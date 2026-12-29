@@ -49,7 +49,7 @@ struct ShotRecord: Identifiable, Codable {
         let spinDetail = m.ballMetrics?.spinCalcType?.displayName
         let spinProvenance: MeasurementProvenance = m.ballMetrics?.spinCalcType == .measured ? .measured : (m.ballMetrics?.totalSpin == nil ? .unavailable : .derived)
         let deviceID = m.shotId
-        let stableID = deviceID.map { "r10-\($0)" } ?? "r10-time-\(Int64(event.wallClockImpactAt.timeIntervalSince1970 * 1000))-\(UUID().uuidString)"
+        let stableID = "r10-\(UUID().uuidString)"
         return ShotRecord(
             id: stableID,
             deviceShotID: deviceID,
@@ -100,6 +100,7 @@ final class R10Monitor: ObservableObject {
     private let historyStore = ShotHistoryStore()
     private var tasks: [Task<Void, Never>] = []
     private var started = false
+    private var seenShotIDs = Set<UInt32>()
 
     func start() {
         guard !started else { return }
@@ -114,6 +115,7 @@ final class R10Monitor: ObservableObject {
             await device.start()
             for await next in connection.phases {
                 await device.notifyPhaseChange(next)
+                if next == .ready { self.seenShotIDs.removeAll() }
                 self.phase = Self.label(next)
             }
         })
