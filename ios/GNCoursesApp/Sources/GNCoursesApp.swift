@@ -66,12 +66,12 @@ struct ShotRecord: Identifiable, Codable {
             ballSpeed: reading(m.ballMetrics?.ballSpeed, unit: "m/s"),
             launchAngle: reading(m.ballMetrics?.launchAngle, unit: "deg"),
             launchDirection: reading(m.ballMetrics?.launchDirection, unit: "deg"),
-            totalSpin: MetricReading(value: m.ballMetrics?.totalSpin.map(Double.init), unit: "rpm", provenance: spinProvenance, sourceDetail: spinDetail),
+            totalSpin: reading(m.ballMetrics?.totalSpin, unit: "rpm", provenance: spinProvenance, sourceDetail: spinDetail),
             spinAxis: reading(m.ballMetrics?.spinAxis, unit: "deg", provenance: spinProvenance, sourceDetail: spinDetail)
         )
     }
 
-    private static func reading(_ value: Float?, unit: String, provenance: MeasurementProvenance = .measured, sourceDetail: String? = "R10") -> MetricReading {
+    static func reading(_ value: Float?, unit: String, provenance: MeasurementProvenance = .measured, sourceDetail: String? = "R10") -> MetricReading {
         guard let value, value.isFinite else { return .unavailable(unit) }
         return MetricReading(value: Double(value), unit: unit, provenance: provenance, sourceDetail: sourceDetail)
     }
