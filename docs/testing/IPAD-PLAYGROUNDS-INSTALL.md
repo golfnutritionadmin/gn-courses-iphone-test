@@ -1,6 +1,6 @@
 # GN Golf Bridge — iPad test package
 
-This package is assembled by GitHub Actions after the Rust tests, XcodeGen build and iOS Simulator XCTest pass. It contains the precompiled ExPutt Rust XCFramework, so no Mac or Terminal is needed to build the package on the iPad.
+This package is assembled by GitHub Actions after the Rust tests, XcodeGen build and iOS Simulator XCTest pass. It contains the precompiled ExPutt Rust XCFramework, so no Mac or Terminal is needed to build the package on the iPad. ExPutt connects by manually entered local IP; automatic UDP broadcast discovery is not included because iOS requires a multicast entitlement for it.
 
 ## Open on iPad
 
