@@ -5,7 +5,7 @@ Date: 29 December 2026
 - Standalone development branch: `bridge/first-test-version`.
 - Restore point before SQLite/ExPutt work: `checkpoint/pre-bridge-sqlite-2026-12-29`.
 - Base remains `foundation/r10-native-poc`; `main` is not modified.
-- App identity: GN Golf Bridge 0.2.0 (build 1).
+- App identity: GN Golf Bridge 0.2.0 (build 2).
 - The earlier GN Courses foundation is retained as the base; the first combined bridge implementation is isolated on this branch.
 
 ## Implemented in source (not yet accepted as a working hardware release)
@@ -14,12 +14,12 @@ Date: 29 December 2026
    - Shot/putt insert and corresponding session-count update run in one SQLite transaction.
    - Latest 500 swing records and latest 500 putts are retained independently.
    - Previous JSON shot/session files are imported only when the corresponding SQLite tables are empty; source JSON files are not deleted.
-   - Database uses WAL, busy timeout, schema version 1 and iOS file protection on the main database file.
+   - Database uses WAL, FULL synchronous writes, busy timeout, schema version 1 and iOS file protection on the Documents directory and main database file.
 2. **ExPutt RG protocol adapter**
    - Rust FFI wrapper consumes exact `threeputt = 0.3.1` dependency.
-   - The iOS app uses a manually entered local IP and TCP port 8889 with the upstream ZMTP 2.0 session implementation. Apple TN3179 requires the multicast entitlement for receiving UDP broadcast on iOS; this app does not request it. UDP broadcast discovery is deliberately disabled because Apple requires the multicast entitlement for receiving broadcast traffic on iOS; this project does not assume that entitlement.
+   - The iOS app uses a manually entered local IP and TCP port 8889 with the upstream ZMTP 2.0 session implementation. Apple TN3179 requires the multicast entitlement for receiving UDP broadcast on iOS; this app does not request it. The first test build therefore uses manual IP and TCP unicast only.
    - Rust client manages handshake, mat search, keepalive and putt events.
-   - Swift screen provides discovery, manual IP entry, handedness, readiness-gated mat re-detection, status, firmware and last-event/unknown-packet diagnostics.
+   - Swift screen provides manual IP entry, handedness, readiness-gated mat re-detection, connection status and last-event/unknown-packet diagnostics.
    - Disconnect sends the protocol goodbye, half-closes TCP and drains final device bytes before releasing the session.
    - Connection retries are bounded (2, 4, 8, 15, 15 seconds).
 3. **Canonical putt record**
@@ -46,6 +46,7 @@ Official documentation currently lists Garmin Approach R10 as compatible, but do
 - ExPutt putts are not forwarded into Awesome Golf. ExPutt background operation while Awesome Golf is foreground is not validated.
 - No unsupported protocol, simulated integration or bypass is implemented.
 Sources:
+- https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy
 - https://www.awesome-golf.com/en/docs/reference/launch-monitors/compatibility
 - https://www.awesome-golf.com/en/docs/reference/apps/assistant
 - https://www.awesome-golf.com/en/launch-monitors
