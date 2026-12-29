@@ -4,6 +4,8 @@
 - Add an iOS Simulator XCTest target for the local shot-history store.
 - Verify JSON persistence round-trips IDs, timestamps, metric values, units and provenance.
 - Verify an empty history can be persisted and restored.
+- Reject non-finite or missing metric values, including spin, as unavailable before persistence.
+- Add third-party MIT notices for the pinned R10Kit dependency.
 - Extend CI to run the simulator unit-test target after the app build.
 - No new live-mode demo data or synthetic shot generation added.
 
