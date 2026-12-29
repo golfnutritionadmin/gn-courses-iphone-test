@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3 (build 5) — Test-isolatie
+- Maak de shot-history store configureerbaar met een opslagmap, zonder de standaard app-opslaglocatie te wijzigen.
+- Isoleer shot- en sessieopslagtests in unieke tijdelijke mappen; tests raken daardoor geen echte appgegevens.
+- Voeg een test toe voor het laden van een nog niet bestaande shot-history.
+- CI moet deze wijzigingen nog uitvoeren; er wordt geen geslaagde iOS-test geclaimd.
+
+
 ## 0.1.3 (build 4) — Local golf sessions
 - Add local golf-session records with start/end timestamps and shot counts.
 - Associate new R10 shots with the currently active session; shots outside a session remain in general history.
