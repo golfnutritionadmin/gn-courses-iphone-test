@@ -108,6 +108,7 @@ final class R10Monitor: ObservableObject {
     @Published private(set) var battery: Int?
     @Published private(set) var deviceInfo: R10DeviceInfo?
     @Published private(set) var shots: [ShotRecord] = []
+    @Published private(set) var putts: [PuttRecord] = []
     @Published private(set) var errorText: String?
     @Published private(set) var sessions: [GolfSession] = []
     @Published private(set) var activeSession: GolfSession?
@@ -139,6 +140,7 @@ final class R10Monitor: ObservableObject {
             }
 
             shots = try store.loadShots()
+            putts = try store.loadPutts()
             sessions = try store.loadSessions()
 
             // An app termination closes an unfinished session rather than silently resuming it.
@@ -146,10 +148,12 @@ final class R10Monitor: ObservableObject {
             for index in sessions.indices {
                 if sessions[index].isActive { sessions[index].endedAt = now }
                 let linkedShots = shots.filter { $0.sessionID == sessions[index].id }
-                // Shot history is capped at 500, so reconcile upward without erasing older session totals.
-                sessions[index].shotCount = max(sessions[index].shotCount, linkedShots.count)
-                if let latestLinkedShot = linkedShots.map(\.capturedAt).max() {
-                    sessions[index].lastShotAt = max(sessions[index].lastShotAt ?? .distantPast, latestLinkedShot)
+                let linkedPutts = putts.filter { $0.sessionID == sessions[index].id }
+                // Both histories are capped; never reduce saved lifetime totals.
+                sessions[index].shotCount = max(sessions[index].shotCount, linkedShots.count + linkedPutts.count)
+                let latestActivity = (linkedShots.map(\.capturedAt) + linkedPutts.map(\.capturedAt)).max()
+                if let latestActivity {
+                    sessions[index].lastShotAt = max(sessions[index].lastShotAt ?? .distantPast, latestActivity)
                 }
             }
             try store.saveSessions(sessions)
@@ -211,6 +215,32 @@ final class R10Monitor: ObservableObject {
             }
         })
         Task { await connection.start() }
+    }
+
+    func recordPutt(_ putt: PuttRecord) {
+        var record = putt
+        var updatedSessions = sessions
+        var updatedSession: GolfSession?
+        if let activeSession,
+           let index = updatedSessions.firstIndex(where: { $0.id == activeSession.id }) {
+            record.sessionID = activeSession.id
+            updatedSessions[index].shotCount += 1
+            updatedSessions[index].lastShotAt = record.capturedAt
+            updatedSession = updatedSessions[index]
+        }
+        do {
+            guard let database else { throw LocalGolfDatabaseError.open("Database is niet beschikbaar") }
+            try database.recordPutt(record, updatedSession: updatedSession)
+            putts.insert(record, at: 0)
+            putts = Array(putts.prefix(500))
+            if let updatedSession {
+                sessions = updatedSessions
+                self.activeSession = updatedSession
+            }
+            sessionError = nil
+        } catch {
+            sessionError = "Putt ontvangen, maar lokaal opslaan mislukte: \(error.localizedDescription)"
+        }
     }
 
     func startSession() {
