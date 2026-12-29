@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (build 1) — GN Golf Bridge first integration slice
+## 0.2.0 (build 2) — iOS-safe ExPutt local connection
 - Add local SQLite storage for R10 shots, ExPutt putts and sessions.
 - Import the previous JSON shot/session files once when the new database is empty; preserve original files.
 - Persist each incoming shot/putt and its updated session count in one SQLite transaction.
