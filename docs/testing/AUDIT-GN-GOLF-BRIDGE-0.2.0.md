@@ -41,13 +41,15 @@ Date: 29 December 2026
 
 ## Awesome Golf decision
 Official documentation currently lists Garmin Approach R10 as compatible, but does not list ExPutt RG among compatible launch monitors. The official Awesome Golf Assistant documentation lists Garmin Approach R10 and Rapsodo MLM2PRO/MLM2XPRO, not ExPutt RG. No official external-putting injection API was found in the reviewed public documentation. Therefore:
-- Direct R10 use with Awesome Golf is an existing supported use case.
-- GN Golf Bridge does not claim to forward ExPutt putts into Awesome Golf.
+- Direct R10 use with Awesome Golf is supported, but not simultaneously with GN Golf Bridge's R10 BLE connection.
+- GN Golf Bridge includes an explicit R10 release/resume handoff. While released, it does not collect R10 swings.
+- ExPutt putts are not forwarded into Awesome Golf. ExPutt background operation while Awesome Golf is foreground is not validated.
 - No unsupported protocol, simulated integration or bypass is implemented.
 Sources:
 - https://www.awesome-golf.com/en/docs/reference/launch-monitors/compatibility
 - https://www.awesome-golf.com/en/docs/reference/apps/assistant
 - https://www.awesome-golf.com/en/launch-monitors
+- https://www.awesome-golf.com/en/docs/guides/how-to-connect-garmin-approach-r10
 
 ## Test evidence and limitations
 | Area | Source/code review | Automated result | Physical device |
