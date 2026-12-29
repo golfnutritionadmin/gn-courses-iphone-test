@@ -1,0 +1,58 @@
+name: iOS build validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "ios/GNCoursesApp/**"
+      - ".github/workflows/ios-build.yml"
+  push:
+    branches: [main, "foundation/**"]
+    paths:
+      - "ios/GNCoursesApp/**"
+      - ".github/workflows/ios-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build-ios-simulator:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: ios/GNCoursesApp
+        run: xcodegen generate --spec project.yml
+      - name: Resolve Swift packages
+        working-directory: ios/GNCoursesApp
+        run: xcodebuild -resolvePackageDependencies -project GNCoursesApp.xcodeproj -scheme GNCoursesApp
+      - name: Build iOS Simulator app
+        working-directory: ios/GNCoursesApp
+        run: xcodebuild -project GNCoursesApp.xcodeproj -scheme GNCoursesApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - name: Run iOS Simulator unit tests
+        working-directory: ios/GNCoursesApp
+        shell: bash
+        run: |
+          set -euo pipefail
+          RUNTIME_ID="$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; d=json.load(sys.stdin); r=[v for v in d["runtimes"] if v["isAvailable"] and v["platform"]=="iOS"]; print(sorted(r,key=lambda v:tuple(int(x) for x in v["version"].split(".")),reverse=True)[0]["identifier"] if r else "")')"
+          if [ -z "$RUNTIME_ID" ]; then
+            echo "No available iOS Simulator runtime is installed on this runner."
+            xcrun simctl list runtimes
+            exit 1
+          fi
+          DEVICE_TYPE_ID="$(xcrun simctl list devicetypes -j | python3 -c 'import json,sys; d=json.load(sys.stdin); a=d["devicetypes"]; v=next((x for x in a if x["name"]=="iPhone 17"), next((x for x in a if x["name"].startswith("iPhone")), None)); print(v["identifier"] if v else "")')"
+          if [ -z "$DEVICE_TYPE_ID" ]; then
+            echo "iPhone 17 simulator device type is not available on this runner."
+            xcrun simctl list devicetypes
+            exit 1
+          fi
+          DEVICE_ID="$(xcrun simctl create "GN CI iPhone" "$DEVICE_TYPE_ID" "$RUNTIME_ID")"
+          xcrun simctl boot "$DEVICE_ID"
+          xcrun simctl bootstatus "$DEVICE_ID" -b
+          xcodebuild test -project GNCoursesApp.xcodeproj -scheme GNCoursesApp -destination "platform=iOS Simulator,id=$DEVICE_ID" CODE_SIGNING_ALLOWED=NO
