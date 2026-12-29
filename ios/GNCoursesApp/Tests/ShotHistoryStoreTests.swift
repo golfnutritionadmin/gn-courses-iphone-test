@@ -3,7 +3,10 @@ import XCTest
 
 final class ShotHistoryStoreTests: XCTestCase {
     func testShotHistoryRoundTripsAndCanBeCleared() throws {
-        let store = ShotHistoryStore()
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("GNShotTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = ShotHistoryStore(directoryURL: directory)
         let capturedAt = Date(timeIntervalSince1970: 1_798_531_200)
         let shot = ShotRecord(
             id: "test-r10-shot-1",
@@ -35,6 +38,15 @@ final class ShotHistoryStoreTests: XCTestCase {
         XCTAssertTrue(try store.load().isEmpty)
     }
 
+    func testShotHistoryLoadsEmptyWhenFileIsMissing() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("GNShotEmptyTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = ShotHistoryStore(directoryURL: directory)
+
+        XCTAssertTrue(try store.load().isEmpty)
+    }
+
     func testNonFiniteMetricIsMarkedUnavailable() {
         let invalid = ShotRecord.reading(Float.nan, unit: "rpm")
         let missing = ShotRecord.reading(nil, unit: "rpm")
@@ -47,7 +59,7 @@ final class ShotHistoryStoreTests: XCTestCase {
 
     func testSessionHistoryPersistsAndCanBeClosed() throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("GNSessionTests-\\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("GNSessionTests-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let store = SessionHistoryStore(directoryURL: directory)
         let started = Date(timeIntervalSince1970: 1_798_531_200)
