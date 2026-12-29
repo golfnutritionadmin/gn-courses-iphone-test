@@ -59,7 +59,7 @@ targets:
       - target: GNCoursesApp
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: nl.golfnutrition.gncourses.tests
+        PRODUCT_BUNDLE_IDENTIFIER: nl.golfnutrition.gngolfbridge.tests
         GENERATE_INFOPLIST_FILE: YES
 schemes:
   GNCoursesApp:
