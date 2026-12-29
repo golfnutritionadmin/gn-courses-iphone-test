@@ -53,6 +53,7 @@ final class LocalGolfDatabase {
         sqlite3_busy_timeout(handle, 5_000)
         try execute("""
             PRAGMA journal_mode=WAL;
+            PRAGMA synchronous=FULL;
             PRAGMA foreign_keys=ON;
             CREATE TABLE IF NOT EXISTS shots (
                 id TEXT PRIMARY KEY NOT NULL,
