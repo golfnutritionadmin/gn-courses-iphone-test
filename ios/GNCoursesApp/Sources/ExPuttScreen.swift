@@ -20,7 +20,7 @@ struct ExPuttScreen: View {
                         .disabled(!monitor.storageAvailable)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                        .keyboardType(.decimalPad)
+                        .keyboardType(.numbersAndPunctuation)
                     Toggle(
                         "Linkshandige speler",
                         isOn: Binding(
