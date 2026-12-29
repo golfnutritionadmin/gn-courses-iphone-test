@@ -43,6 +43,7 @@ final class ExPuttMonitor: ObservableObject {
     private var reconnectAttempts = 0
 
     func discoverAndConnect() {
+        stop()
         userStopped = false
         reconnectTask?.cancel()
         errorText = nil
@@ -97,6 +98,7 @@ final class ExPuttMonitor: ObservableObject {
     }
 
     func connectManually() {
+        stop()
         userStopped = false
         reconnectTask?.cancel()
         let address = ipAddress.trimmingCharacters(in: .whitespacesAndNewlines)
