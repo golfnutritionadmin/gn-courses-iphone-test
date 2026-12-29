@@ -2,14 +2,14 @@
 
 GN Golf Bridge is a local-first native iPhone/iPad app for collecting golf swing and putting measurements from a Garmin Approach R10 and ExPutt RG at the same time.
 
-## Current development scope — 0.2.0 (build 1)
+## Current development scope — 0.2.0 (build 2)
 
 - Garmin Approach R10 over Bluetooth LE through the pinned R10Kit adapter.
 - ExPutt RG over local Wi-Fi using the pinned `threeputt` Rust client: manual local IP connection, TCP/ZMTP 2.0 session (port 8889), keepalive and putt events.
 - Separate swing and putt records, with source, units and measurement provenance.
 - Local SQLite storage for shots, putts and practice sessions; each incoming shot/putt and its session count are committed in one database transaction.
 - Legacy JSON shot/session history is imported once when the SQLite database is empty; original JSON files are not deleted.
-- R10 and ExPutt adapters can run at the same time. ExPutt discovery/connection is user-initiated.
+- R10 and ExPutt adapters can run at the same time. ExPutt connection is user-initiated and uses a manually entered local IP.
 - No cloud account, remote runtime, permanent computer or gateway is required at runtime.
 
 ## Important measurement limits
@@ -26,7 +26,7 @@ The official Awesome Golf compatibility list includes Garmin Approach R10 but do
 
 ## Build and validation
 
-The XcodeGen project builds the Rust ExPutt core for iOS device and Simulator. The Rust client is linked through a small C ABI. ExPutt discovery via UDP broadcast is intentionally not used: iOS requires Apple's multicast entitlement for broadcast receive, which is not included in this first test build. Enter the ExPutt's local IP address instead. Swift Playgrounds' Package.swift path remains available for the R10-only package build when the Rust module is not linked; the ExPutt tab is intentionally not shown in that reduced package build.
+The XcodeGen project builds the Rust ExPutt core for iOS device and Simulator. The Rust client is linked through a small C ABI. ExPutt UDP broadcast discovery is intentionally not included: iOS requires Apple's multicast entitlement for receiving broadcast traffic, and this project does not assume entitlement approval. Enter the ExPutt's local IP address from your router's connected-device list instead. Swift Playgrounds' Package.swift path remains available for the R10-only package build when the Rust module is not linked; the ExPutt tab is intentionally not shown in that reduced package build.
 
 The CI workflow also packages the combined iPhone/iPad app as a Swift Playgrounds folder with a precompiled ExPutt XCFramework. After CI passes, download the workflow artifact and follow `docs/testing/IPAD-PLAYGROUNDS-INSTALL.md` to open it on the iPad without a Mac or Terminal. The source checkout alone omits the ExPutt tab until that XCFramework is present.
 
