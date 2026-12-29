@@ -31,6 +31,7 @@ final class ExPuttMonitor: ObservableObject {
     @Published private(set) var latestPutt: PuttRecord?
     @Published private(set) var errorText: String?
     @Published private(set) var lastEventAt: Date?
+    @Published private(set) var lastEventType: String?
     @Published private(set) var isDiscovering = false
     @Published private(set) var isLeftHanded = UserDefaults.standard.bool(forKey: "gn.exputt.leftHanded")
 
@@ -200,6 +201,7 @@ final class ExPuttMonitor: ObservableObject {
             return
         }
         lastEventAt = Date()
+        lastEventType = payload.type
 
         switch payload.type {
         case "puttResult":
