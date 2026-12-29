@@ -22,7 +22,7 @@ GN Golf Bridge is a local-first native iPhone/iPad app for collecting golf swing
 
 ## Awesome Golf
 
-The official Awesome Golf compatibility list includes Garmin Approach R10 but does not list ExPutt RG. The official Awesome Golf Assistant supports Garmin Approach R10 and Rapsodo MLM2PRO/MLM2XPRO, not ExPutt RG. No official external-putting input API was found in the published documentation reviewed for this milestone. Therefore GN Golf Bridge does not claim to inject ExPutt putts into Awesome Golf. See the audit for source links.
+The official Awesome Golf compatibility list includes Garmin Approach R10 but does not list ExPutt RG. Awesome Golf documents that the R10 can actively connect to only one device at a time. GN Golf Bridge therefore has an explicit **Release R10 for Awesome Golf** handoff; while released, GN Golf Bridge does not receive R10 swings. The official Awesome Golf Assistant supports Garmin Approach R10 and Rapsodo MLM2PRO/MLM2XPRO, not ExPutt RG. No official external-putting input API was found in the published documentation reviewed for this milestone. GN Golf Bridge does not claim to inject ExPutt putts into Awesome Golf. See the audit for source links.
 
 ## Build and validation
 
