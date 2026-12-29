@@ -4,7 +4,8 @@
 - Add local golf-session records with start/end timestamps and shot counts.
 - Associate new R10 shots with the currently active session; shots outside a session remain in general history.
 - Persist session history separately from shot history to preserve the existing shot-history JSON format.
-- Reconcile session shot counts from persisted shot records at app launch; unfinished sessions are closed on restart.
+- Reconcile session shot counts from persisted shot records at app launch without losing lifetime totals when the general shot history reaches its 500-shot cap; unfinished sessions are closed on restart.
+- Keep existing shot-history JSON backward compatible by making the new session link optional.
 - Save each shot before updating its session count to avoid counting a shot that failed to persist.
 - Add session persistence XCTest coverage. CI execution is pending.
 
