@@ -19,12 +19,13 @@ Date: 29 December 2026
    - Rust FFI wrapper consumes exact `threeputt = 0.3.1` dependency.
    - Discovery listens for UDP beacon on port 9999; connection uses TCP port 8889 and the upstream ZMTP 2.0 session implementation.
    - Rust client manages handshake, mat search, keepalive and putt events.
-   - Swift screen provides discovery, manual IP entry, handedness, status, firmware and last-event diagnostics.
+   - Swift screen provides discovery, manual IP entry, handedness, readiness-gated mat re-detection, status, firmware and last-event/unknown-packet diagnostics.
+   - Disconnect sends the protocol goodbye, half-closes TCP and drains final device bytes before releasing the session.
    - Connection retries are bounded (2, 4, 8, 15, 15 seconds).
 3. **Canonical putt record**
    - Stores measured ball speed and launch direction.
    - Stores putter path and face angle when supplied.
-   - Stores all 16 raw fields.
+   - Stores all 16 raw fields. The protocol provides no putt timestamp, so `PuttRecord.receivedAt` is the app's local receipt time, not an asserted impact time.
    - Field 4 is explicitly marked unconfirmed; unknown values are not given fabricated meanings.
    - Vertical launch and spin are unavailable, not zero.
 4. **Combined sessions**
