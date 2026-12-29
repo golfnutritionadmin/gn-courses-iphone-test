@@ -7,7 +7,7 @@
 - Reconcile session shot counts from persisted shot records at app launch without losing lifetime totals when the general shot history reaches its 500-shot cap; unfinished sessions are closed on restart.
 - Keep existing shot-history JSON backward compatible by making the new session link optional.
 - Save each shot before updating its session count to avoid counting a shot that failed to persist.
-- Add session persistence XCTest coverage. CI execution is pending.
+- Add session persistence and legacy shot-decoding XCTest coverage. CI execution is pending.
 
 ## 0.1.2 (build 3) — Persistence testability
 - Add an iOS Simulator XCTest target for the local shot-history store.
