@@ -91,6 +91,7 @@ jobs:
           cp -R ios/GNCoursesApp/GNExPutt.xcframework "$PACKAGE_DIR/GNExPutt.xcframework"
           cp README.md "$PACKAGE_DIR/README.md"
           cp docs/testing/ACCEPTANCE-PLAN.md "$PACKAGE_DIR/ACCEPTANCE-PLAN.md"
+          cp docs/testing/IPAD-PLAYGROUNDS-INSTALL.md "$PACKAGE_DIR/OPEN-ON-IPAD.md"
           cd "$RUNNER_TEMP"
           zip -qr GN-Golf-Bridge-0.2.0-build1-Playgrounds.zip GN-Golf-Bridge-Playgrounds
           cp "$RUNNER_TEMP/GN-Golf-Bridge-0.2.0-build1-Playgrounds.zip" "$GITHUB_WORKSPACE/"
