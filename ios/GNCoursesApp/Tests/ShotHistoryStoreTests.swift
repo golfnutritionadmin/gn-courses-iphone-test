@@ -198,5 +198,40 @@ final class ShotHistoryStoreTests: XCTestCase {
         XCTAssertEqual(restoredSession.lastShotAt, putt.receivedAt)
     }
 
+    func testSQLiteBulkImportPreservesLegacyShotsAndSessions() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("GNBridgeMigrationTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let database = try LocalGolfDatabase(directoryURL: directory)
+        let started = Date(timeIntervalSince1970: 1_798_531_200)
+        let shot = ShotRecord(
+            id: "legacy-import-shot",
+            sessionID: "legacy-import-session",
+            deviceShotID: 9,
+            capturedAt: started,
+            device: "Garmin Approach R10",
+            shotType: "ballStrike",
+            clubSpeed: .unavailable("m/s"),
+            ballSpeed: .unavailable("m/s"),
+            launchAngle: .unavailable("deg"),
+            launchDirection: .unavailable("deg"),
+            totalSpin: .unavailable("rpm"),
+            spinAxis: .unavailable("deg")
+        )
+        let session = GolfSession(
+            id: "legacy-import-session",
+            name: "Imported session",
+            startedAt: started,
+            shotCount: 1,
+            lastShotAt: started
+        )
+
+        try database.saveShots([shot])
+        try database.saveSessions([session])
+
+        XCTAssertEqual(try database.loadShots().map(\.id), [shot.id])
+        XCTAssertEqual(try database.loadSessions().map(\.id), [session.id])
+    }
+
 
 }
