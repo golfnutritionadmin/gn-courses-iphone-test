@@ -47,6 +47,7 @@ targets:
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"
         SUPPORTS_MACCATALYST: NO
         CODE_SIGNING_ALLOWED: NO
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
         SWIFT_INCLUDE_PATHS: "$(inherited) $(SRCROOT)/../../rust/gn_exputt/include"
         OTHER_LDFLAGS: "$(inherited) -lgn_exputt"
         LIBRARY_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../../rust/gn_exputt/target/aarch64-apple-ios/release $(SRCROOT)/../../rust/gn_exputt/target/aarch64-apple-ios-sim/release $(SRCROOT)/../../rust/gn_exputt/target/x86_64-apple-ios/release"
