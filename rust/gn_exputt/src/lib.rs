@@ -1,12 +1,11 @@
 use std::ffi::{c_char, CStr, CString};
 use std::io::Read;
-use std::net::{IpAddr, SocketAddr, TcpStream, UdpSocket};
+use std::net::{IpAddr, SocketAddr, TcpStream};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::ptr;
 use std::time::{Duration, Instant};
 
-use socket2::{Domain, Protocol, Socket, Type};
-use threeputt::{Beacon, Client, Event, Hand, DEVICE_PORT, DISCOVERY_PORT};
+use threeputt::{Client, Event, Hand, DEVICE_PORT};
 
 pub struct GnExPuttSession {
     client: Client<TcpStream>,
@@ -20,61 +19,6 @@ fn c_string(value: String) -> *mut c_char {
 
 fn error_json(message: impl ToString) -> String {
     serde_json::json!({"type": "error", "message": message.to_string()}).to_string()
-}
-
-fn discover_inner(timeout_ms: u32) -> Result<String, String> {
-    let socket = Socket::new(Domain::IPV4, Type::DGRAM, Some(Protocol::UDP))
-        .map_err(|error| format!("UDP discovery socket failed: {error}"))?;
-    socket
-        .set_reuse_address(true)
-        .map_err(|error| format!("UDP discovery reuse-address setup failed: {error}"))?;
-    socket
-        .set_broadcast(true)
-        .map_err(|error| format!("UDP discovery broadcast setup failed: {error}"))?;
-    let bind_address = SocketAddr::from(([0, 0, 0, 0], DISCOVERY_PORT));
-    socket
-        .bind(&bind_address.into())
-        .map_err(|error| format!("UDP discovery bind failed: {error}"))?;
-    let socket: UdpSocket = socket.into();
-    socket
-        .set_read_timeout(Some(Duration::from_millis(100)))
-        .map_err(|error| format!("UDP discovery timeout setup failed: {error}"))?;
-
-    let timeout = Duration::from_millis(timeout_ms.clamp(250, 20_000) as u64);
-    let deadline = Instant::now() + timeout;
-    let mut buffer = [0u8; 2048];
-
-    while Instant::now() < deadline {
-        match socket.recv_from(&mut buffer) {
-            Ok((length, source)) => {
-                if let Ok(beacon) = Beacon::parse(&buffer[..length], source.ip()) {
-                    return Ok(serde_json::json!({
-                        "type": "discovered",
-                        "ip": beacon.ip.to_string(),
-                        "firmware": beacon.app_version,
-                        "serverUUID": beacon.server_uuid
-                    }).to_string());
-                }
-            }
-            Err(error)
-                if error.kind() == std::io::ErrorKind::WouldBlock
-                    || error.kind() == std::io::ErrorKind::TimedOut => {}
-            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => {}
-            Err(error) => return Err(format!("UDP discovery failed: {error}")),
-        }
-    }
-
-    Ok(serde_json::json!({"type": "timeout"}).to_string())
-}
-
-#[no_mangle]
-pub extern "C" fn gn_exputt_discover(timeout_ms: u32) -> *mut c_char {
-    let result = catch_unwind(|| discover_inner(timeout_ms));
-    match result {
-        Ok(Ok(value)) => c_string(value),
-        Ok(Err(error)) => c_string(error_json(error)),
-        Err(_) => c_string(error_json("Unexpected panic during ExPutt discovery")),
-    }
 }
 
 #[no_mangle]
@@ -251,14 +195,6 @@ pub extern "C" fn gn_exputt_free_string(value: *mut c_char) {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn discovery_timeout_is_bounded() {
-        let start = Instant::now();
-        let result = discover_inner(250).expect("discovery should return a timeout result");
-        assert!(result.contains("\"timeout\""));
-        assert!(start.elapsed() < Duration::from_secs(3));
-    }
 
     #[test]
     fn error_messages_are_json() {
