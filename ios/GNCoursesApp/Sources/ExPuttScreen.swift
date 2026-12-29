@@ -9,7 +9,7 @@ struct ExPuttScreen: View {
         NavigationStack {
             List {
                 Section("ExPutt RG — wifi") {
-                    Text("Zet de ExPutt RG in Mobile Mode en verbind hem met hetzelfde wifi-netwerk als de iPad. iOS vereist een aparte Apple-multicastentitlement voor UDP-broadcast zoeken; deze testversie gebruikt daarom het IP-adres.")
+                    Text("Zet de ExPutt RG in Mobile Mode en verbind hem met hetzelfde wifi-netwerk als de iPad. Zoek het lokale IP-adres in de routerlijst met verbonden apparaten en voer het hieronder in. iOS vereist een aparte Apple-multicastentitlement voor UDP-broadcast zoeken; deze testversie gebruikt daarom TCP via handmatig IP.")
                         .font(.caption).foregroundStyle(.secondary)
                     LabeledContent("Status", value: exputt.status)
                     if !monitor.storageAvailable {
