@@ -9,9 +9,6 @@ extern "C" {
 
 typedef struct GnExPuttSession GnExPuttSession;
 
-/* Returns a JSON string containing discovered IP/firmware, timeout, or error. */
-char *gn_exputt_discover(uint32_t timeout_ms);
-
 /* Returns an opaque session; on failure, error_out receives an allocated string. */
 GnExPuttSession *gn_exputt_connect(const char *ip_text, uint8_t left_handed, char **error_out);
 
