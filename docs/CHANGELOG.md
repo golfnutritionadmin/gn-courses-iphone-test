@@ -8,7 +8,9 @@
 - Add separate ExPutt connection screen, local IP setting, handedness setting, connection status, firmware and last-event diagnostics.
 - Preserve all 16 raw ExPutt values; mark unconfirmed/unknown measurements explicitly.
 - Run R10 and ExPutt as independent adapters; no Awesome Golf external-putting integration is claimed.
-- Add Rust protocol tests and iOS Simulator XCTest coverage; CI and physical-device validation are pending.
+- Add Rust protocol tests and iOS Simulator XCTest coverage.
+- Build a device + simulator ExPutt XCFramework and package the full app for Swift Playgrounds on iPad without a Mac; CI artifact validation is pending.
+- Add a no-Terminal iPad hardware test guide.
 
 
 ## 0.1.3 (build 5) — Test-isolatie
