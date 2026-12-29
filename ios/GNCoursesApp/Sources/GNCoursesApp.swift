@@ -123,6 +123,7 @@ final class R10Monitor: ObservableObject {
     @Published private(set) var shots: [ShotRecord] = []
     @Published private(set) var putts: [PuttRecord] = []
     @Published private(set) var errorText: String?
+    @Published private(set) var storageAvailable = false
     @Published private(set) var sessions: [GolfSession] = []
     @Published private(set) var activeSession: GolfSession?
     @Published private(set) var sessionError: String?
@@ -172,7 +173,9 @@ final class R10Monitor: ObservableObject {
                 }
             }
             try store.saveSessions(sessions)
+            storageAvailable = true
         } catch {
+            storageAvailable = false
             errorText = "Lokale SQLite-opslag kon niet worden geopend of hersteld: \(error.localizedDescription)"
             phase = "Lokale opslag niet beschikbaar"
             return
