@@ -152,7 +152,7 @@ final class ShotHistoryStoreTests: XCTestCase {
 
         XCTAssertEqual(putt.launchDirection.value, 1.25)
         XCTAssertEqual(putt.ballSpeed.value, 2.4)
-        XCTAssertEqual(putt.putterSpeed.provenance, .estimated)
+        XCTAssertEqual(putt.putterSpeed.provenance, .unconfirmed)
         XCTAssertEqual(putt.putterPath.value, -0.8)
         XCTAssertEqual(putt.faceAngle.value, 0.4)
         XCTAssertEqual(putt.verticalLaunch.provenance, .unavailable)
@@ -169,7 +169,7 @@ final class ShotHistoryStoreTests: XCTestCase {
         let session = GolfSession(id: "putt-session", name: "Putting", startedAt: started, shotCount: 1)
         let putt = PuttRecord(
             sessionID: session.id,
-            capturedAt: started.addingTimeInterval(30),
+            receivedAt: started.addingTimeInterval(30),
             launchDirectionDeg: -0.5,
             ballSpeedMps: 2.1,
             putterSpeedMpsUnconfirmed: nil,
@@ -195,7 +195,7 @@ final class ShotHistoryStoreTests: XCTestCase {
         XCTAssertNil(restored[0].putterSpeed.value)
         let restoredSession = try XCTUnwrap(database.loadSessions().first)
         XCTAssertEqual(restoredSession.shotCount, 2)
-        XCTAssertEqual(restoredSession.lastShotAt, putt.capturedAt)
+        XCTAssertEqual(restoredSession.lastShotAt, putt.receivedAt)
     }
 
 
