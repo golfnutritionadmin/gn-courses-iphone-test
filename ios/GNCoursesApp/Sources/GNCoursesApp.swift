@@ -36,6 +36,7 @@ enum MeasurementProvenance: String, Codable {
     case measured
     case derived
     case estimated
+    case unconfirmed
     case unavailable
 }
 
@@ -204,7 +205,7 @@ final class R10Monitor: ObservableObject {
                 if let sessionID = record.sessionID,
                    let index = updatedSessions.firstIndex(where: { $0.id == sessionID }) {
                     updatedSessions[index].shotCount += 1
-                    updatedSessions[index].lastShotAt = record.capturedAt
+                    updatedSessions[index].lastShotAt = record.receivedAt
                     updatedSession = updatedSessions[index]
                 }
                 do {
